@@ -1,0 +1,3 @@
+SDL: Copyright (C) 1997-2026 Sam Lantinga. zlib licence: https://www.libsdl.org/license.php
+This software is provided "as-is", without any express or implied warranty. Permission is granted to anyone to use it for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to these restrictions: 1. its origin must not be misrepresented; 2. altered source versions must be plainly marked as such; 3. this notice may not be removed or altered from any source distribution.
+Altered here: one copy has its Java package renamed to org.libsdl.xbx.

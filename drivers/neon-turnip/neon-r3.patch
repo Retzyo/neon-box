@@ -1,0 +1,1015 @@
+diff --git a/src/compiler/nir/nir.h b/src/compiler/nir/nir.h
+index 5a908de99..577fa9931 100644
+--- a/src/compiler/nir/nir.h
++++ b/src/compiler/nir/nir.h
+@@ -6719,6 +6719,12 @@ typedef struct nir_lower_idiv_options {
+     * division lowering
+     */
+    bool allow_fp16;
++
++   /* Correct 32-bit udiv in fp32.  For hardware where umul_high
++    * expands and frcp/ffma are one instruction.  Reciprocal nudged
++    * down 8 ulp.  Holds for rcp error in [-128, +8] ulp.
++    */
++   bool fp32_udiv_correction;
+ } nir_lower_idiv_options;
+ 
+ bool nir_lower_idiv(nir_shader *shader, const nir_lower_idiv_options *options);
+diff --git a/src/compiler/nir/nir_lower_idiv.c b/src/compiler/nir/nir_lower_idiv.c
+index 043ce561f..9565e6379 100644
+--- a/src/compiler/nir/nir_lower_idiv.c
++++ b/src/compiler/nir/nir_lower_idiv.c
+@@ -64,9 +64,58 @@ emit_udiv(nir_builder *bld, nir_def *numer, nir_def *denom, bool modulo)
+    }
+ }
+ 
++/* 32-bit udiv when fp32 rcp and fma are cheaper than umul_high.
++ *
++ * emit_udiv() builds a 32.32 reciprocal and applies it with two
++ * umul_high.  Where that expands, it is most of the sequence.  This
++ * path stays in fp32.  Integer multiplies left are low-32.
++ *
++ * Needs an under-estimate.  Otherwise the two steps do not converge.
++ * Step one can recover any shortfall.  Step two can only add 1.
++ *
++ *   1. Reciprocal nudged down 8 ulp.  Holds for rcp error in
++ *      [-128, +8] ulp. Vulkan allows 2.5.
++ *   2. -512.0 covers rounding of u2f32(numer).  ulp reaches 512
++ *      near 2^32.
++ */
++static nir_def *
++emit_udiv_fp32(nir_builder *bld, nir_def *numer, nir_def *denom, bool modulo)
++{
++   nir_def *rcp = nir_frcp(bld, nir_u2f32(bld, denom));
++
++   /* An integer subtract on a positive float's bit pattern steps it down by
++    * that many ulp.  The same trick convert_instr_small() uses.
++    */
++   rcp = nir_iadd_imm(bld, rcp, -8);
++
++   nir_def *quotient =
++      nir_f2u32(bld, nir_ffma_weak_imm2(bld, rcp, nir_u2f32(bld, numer),
++                                        -512.0));
++
++   nir_def *remainder = nir_isub(bld, numer, nir_imul(bld, quotient, denom));
++
++   /* First correction: divide the remainder the same way.  The bias is one
++    * ulp of a small remainder in fp32 and keeps this step from overshooting
++    * by one.
++    */
++   nir_def *step =
++      nir_f2u32(bld, nir_ffma_weak_imm2(bld, rcp, nir_u2f32(bld, remainder),
++                                        -6.103515625e-05));
++   quotient = nir_uadd_sat(bld, quotient, step);
++   remainder = nir_isub(bld, numer, nir_imul(bld, quotient, denom));
++
++   /* Second correction: at most one off now. */
++   nir_def *ge = nir_uge(bld, remainder, denom);
++   if (modulo)
++      return nir_bcsel(bld, ge, nir_isub(bld, remainder, denom), remainder);
++
++   return nir_uadd_sat(bld, quotient, nir_b2i32(bld, ge));
++}
++
+ /* ported from LLVM's AMDGPUTargetLowering::LowerSDIVREM */
+ static nir_def *
+-emit_idiv(nir_builder *bld, nir_def *numer, nir_def *denom, nir_op op)
++emit_idiv(nir_builder *bld, nir_def *numer, nir_def *denom, nir_op op,
++          const nir_lower_idiv_options *options)
+ {
+    nir_def *lhs = nir_iabs(bld, numer);
+    nir_def *rhs = nir_iabs(bld, denom);
+@@ -76,13 +125,17 @@ emit_idiv(nir_builder *bld, nir_def *numer, nir_def *denom, nir_op op)
+        * and since XOR is bitwise, that's the sign bit of the XOR.
+        */
+       nir_def *d_sign = nir_ilt_imm(bld, nir_ixor(bld, numer, denom), 0);
+-      nir_def *res = emit_udiv(bld, lhs, rhs, false);
++      nir_def *res = options->fp32_udiv_correction
++                        ? emit_udiv_fp32(bld, lhs, rhs, false)
++                        : emit_udiv(bld, lhs, rhs, false);
+       return nir_bcsel(bld, d_sign, nir_ineg(bld, res), res);
+    } else {
+       nir_def *lh_sign = nir_ilt_imm(bld, numer, 0);
+       nir_def *rh_sign = nir_ilt_imm(bld, denom, 0);
+ 
+-      nir_def *res = emit_udiv(bld, lhs, rhs, true);
++      nir_def *res = options->fp32_udiv_correction
++                        ? emit_udiv_fp32(bld, lhs, rhs, true)
++                        : emit_udiv(bld, lhs, rhs, true);
+       res = nir_bcsel(bld, lh_sign, nir_ineg(bld, res), res);
+       if (op == nir_op_imod) {
+          nir_def *cond = nir_ieq_imm(bld, res, 0);
+@@ -147,9 +200,11 @@ lower_idiv(nir_builder *b, nir_instr *instr, void *_data)
+    if (numer->bit_size < 32)
+       return convert_instr_small(b, alu->op, numer, denom, options);
+    else if (alu->op == nir_op_udiv || alu->op == nir_op_umod)
+-      return emit_udiv(b, numer, denom, alu->op == nir_op_umod);
++      return options->fp32_udiv_correction
++                ? emit_udiv_fp32(b, numer, denom, alu->op == nir_op_umod)
++                : emit_udiv(b, numer, denom, alu->op == nir_op_umod);
+    else
+-      return emit_idiv(b, numer, denom, alu->op);
++      return emit_idiv(b, numer, denom, alu->op, options);
+ }
+ 
+ static bool
+diff --git a/src/freedreno/common/freedreno_dev_info.h b/src/freedreno/common/freedreno_dev_info.h
+index f02f6ce94..5608f5345 100644
+--- a/src/freedreno/common/freedreno_dev_info.h
++++ b/src/freedreno/common/freedreno_dev_info.h
+@@ -505,6 +505,13 @@ struct fd_dev_info {
+       /* Set RB_DBG_ECO_CNTL b24 for 2d blits
+        */
+       bool QCTDD04536579 : 1;
++      /* PREDE must not be immediately followed by (jp)(ss) or (jp)(sy). */
++      bool QCTDD04741152_prede_jp_sync : 1;
++      /* Two back-to-back draws in EARLY_Z_LATE_Z mode with D32_SFLOAT_S8_UINT
++       * depth/stencil, which differ in whether stencil test is enabled, may
++       * hang the GPU.
++       */
++      bool QCTDD05884411_stencil_toggle : 1;
+       /* movs performs half->full conversion if src_type is half, regardless
+        * of dst_type
+        */
+diff --git a/src/freedreno/common/freedreno_dev_info.py b/src/freedreno/common/freedreno_dev_info.py
+index d0da7f276..2466ef1c8 100644
+--- a/src/freedreno/common/freedreno_dev_info.py
++++ b/src/freedreno/common/freedreno_dev_info.py
+@@ -40,6 +40,8 @@ class CCUColorCacheFraction(Enum):
+     THREE_QUARTER = 3  # a8xx_gen2 and later
+ 
+ quirk_names = {
++    "QCTDD04741152": "prede_jp_sync",
++    "QCTDD05884411": "stencil_toggle",
+     "QCTDD06363318": "movs_half",
+     "QCTDD08407086": "cs_lock_unlock",
+     "QCTDD08517960": "fs_constlen",
+diff --git a/src/freedreno/common/freedreno_devices.py b/src/freedreno/common/freedreno_devices.py
+index 5a953a04c..388ab9884 100644
+--- a/src/freedreno/common/freedreno_devices.py
++++ b/src/freedreno/common/freedreno_devices.py
+@@ -208,6 +208,8 @@ a6xx_gen1_low = GPUProps(
+         indirect_draw_wfm_quirk = True,
+         draw_auto_stale_stride_quirk = True,
+         depth_bounds_require_depth_test_quirk = True,
++        QCTDD04741152 = True,
++        QCTDD05884411 = True,
+ 
+         has_gmem_fast_clear = False,
+         has_hw_multiview = False,
+@@ -228,6 +230,8 @@ a6xx_gen1 = GPUProps(
+         indirect_draw_wfm_quirk = True,
+         draw_auto_stale_stride_quirk = True,
+         depth_bounds_require_depth_test_quirk = True,
++        QCTDD04741152 = True,
++        QCTDD05884411 = True,
+     )
+ 
+ a6xx_gen2 = GPUProps(
+@@ -241,6 +245,8 @@ a6xx_gen2 = GPUProps(
+         depth_bounds_require_depth_test_quirk = True, # TODO: check if true
+         has_dp2acc = False, # TODO: check if true
+         has_8bpp_ubwc = False,
++        QCTDD04741152 = True,
++        QCTDD05884411 = True,
+     )
+ 
+ a6xx_gen3 = GPUProps(
+@@ -270,6 +276,8 @@ a6xx_gen3 = GPUProps(
+         # Be safe and don't enable it either.
+         # supports_linear_mipmap_threshold_in_blocks = True,
+         round_robin_errata = True,
++        QCTDD04741152 = True,
++        QCTDD05884411 = True,
+     )
+ 
+ a6xx_gen4 = GPUProps(
+diff --git a/src/freedreno/ir3/ir3_legalize.c b/src/freedreno/ir3/ir3_legalize.c
+index 3e4f8fb29..842c41f6d 100644
+--- a/src/freedreno/ir3/ir3_legalize.c
++++ b/src/freedreno/ir3/ir3_legalize.c
+@@ -1272,6 +1272,26 @@ mark_xvergence_points(struct ir3 *ir)
+    }
+ }
+ 
++/* QCTDD04741152: if instruction following prede has (jp)(ss) or (jp)(sy) insert a nop. */
++static void
++fixup_prede_jp_sync(struct ir3 *ir)
++{
++   struct ir3_instruction *prev = NULL;
++   foreach_block (block, &ir->block_list) {
++      struct ir3_instruction *first = ir3_block_get_first_instr(block);
++      if (!first)
++         continue;
++
++      if (prev && prev->opc == OPC_PREDE && (first->flags & IR3_INSTR_JP) &&
++          (first->flags & (IR3_INSTR_SS | IR3_INSTR_SY))) {
++         struct ir3_builder build = ir3_builder_at(ir3_after_instr(prev));
++         ir3_NOP(&build);
++      }
++
++      prev = list_last_entry(&block->instr_list, struct ir3_instruction, node);
++   }
++}
++
+ static void
+ invert_branch(struct ir3_instruction *branch)
+ {
+@@ -2680,11 +2700,14 @@ ir3_legalize(struct ir3 *ir, struct ir3_shader_variant *so, int *max_bary,
+ 
+    ir3_insert_alias_tex(ir);
+    align_aliases(ir);
++   mark_xvergence_points(ir);
++
++   if (IR3_QUIRK(ir->compiler, QCTDD04741152_prede_jp_sync))
++      fixup_prede_jp_sync(ir);
++
+    ir3_count_instructions(ir);
+    resolve_jumps(ir);
+ 
+-   mark_xvergence_points(ir);
+-
+    ralloc_free(ctx);
+ 
+    return true;
+diff --git a/src/freedreno/ir3/ir3_merge_regs.c b/src/freedreno/ir3/ir3_merge_regs.c
+index 593790a4a..e0dad50f4 100644
+--- a/src/freedreno/ir3/ir3_merge_regs.c
++++ b/src/freedreno/ir3/ir3_merge_regs.c
+@@ -241,9 +241,10 @@ merge_sets_interfere(struct ir3_liveness *live, struct ir3_merge_set *a,
+    if (b_offset < 0)
+       return merge_sets_interfere(live, b, a, -b_offset);
+ 
+-   struct merge_def dom[a->regs_count + b->regs_count];
++   struct merge_def a_dom[a->regs_count];
++   struct merge_def b_dom[b->regs_count];
+    unsigned a_index = 0, b_index = 0;
+-   int dom_index = -1;
++   int a_dom_index = -1, b_dom_index = -1;
+ 
+    /* Reject trying to merge the sets if the alignment doesn't work out */
+    if ((a->alignment + b_offset) % b->alignment != 0)
+@@ -251,58 +252,72 @@ merge_sets_interfere(struct ir3_liveness *live, struct ir3_merge_set *a,
+ 
+    while (a_index < a->regs_count || b_index < b->regs_count) {
+       struct merge_def current;
++      bool current_in_b;
+       if (a_index == a->regs_count) {
+          current.reg = b->regs[b_index];
+          current.offset = current.reg->merge_set_offset + b_offset;
++         current_in_b = true;
+          b_index++;
+       } else if (b_index == b->regs_count) {
+          current.reg = a->regs[a_index];
+          current.offset = current.reg->merge_set_offset;
++         current_in_b = false;
+          a_index++;
+       } else {
+          if (def_after(b->regs[b_index], a->regs[a_index])) {
+             current.reg = a->regs[a_index];
+             current.offset = current.reg->merge_set_offset;
++            current_in_b = false;
+             a_index++;
+          } else {
+             current.reg = b->regs[b_index];
+             current.offset = current.reg->merge_set_offset + b_offset;
++            current_in_b = true;
+             b_index++;
+          }
+       }
+ 
+-      while (dom_index >= 0 &&
+-             !def_dominates(dom[dom_index].reg, current.reg)) {
+-         dom_index--;
++      while (a_dom_index >= 0 &&
++             !def_dominates(a_dom[a_dom_index].reg, current.reg)) {
++         a_dom_index--;
++      }
++      while (b_dom_index >= 0 &&
++             !def_dominates(b_dom[b_dom_index].reg, current.reg)) {
++         b_dom_index--;
+       }
+ 
+-      /* TODO: in the original paper, just dom[dom_index] needs to be
++      /* TODO: in the original paper, just other_dom[other_dom_index] needs to be
+        * checked for interference. We implement the value-chasing extension
+        * as well as support for sub-registers, which complicates this
+        * significantly because it's no longer the case that if a dominates b
+        * dominates c and a and b don't interfere then we only need to check
+        * interference between b and c to be sure a and c don't interfere --
+        * this means we may have to check for interference against values
+-       * higher in the stack then dom[dom_index]. In the paper there's a
++       * higher in the stack then other_dom[other_dom_index]. In the paper there's a
+        * description of a way to do less interference tests with the
+        * value-chasing extension, but we'd have to come up with something
+        * ourselves for handling the similar problems that come up with
+        * allowing values to contain subregisters. For now we just test
+-       * everything in the stack.
++       * everything in the other merge set's stack.
+        */
+-      for (int i = 0; i <= dom_index; i++) {
+-         if (can_skip_interference(&current, &dom[i]))
++      struct merge_def *other_dom = current_in_b ? a_dom : b_dom;
++      int other_dom_index = current_in_b ? a_dom_index : b_dom_index;
++      for (int i = 0; i <= other_dom_index; i++) {
++         if (can_skip_interference(&current, &other_dom[i]))
+             continue;
+ 
+          /* Ok, now we actually have to check interference. Since we know
+-          * that dom[i] dominates current, this boils down to checking
+-          * whether dom[i] is live after current.
++          * that other_dom[i] dominates current, this boils down to checking
++          * whether other_dom[i] is live after current.
+           */
+-         if (ir3_def_live_after(live, dom[i].reg, current.reg->instr))
++         if (ir3_def_live_after(live, other_dom[i].reg, current.reg->instr))
+             return true;
+       }
+ 
+-      dom[++dom_index] = current;
++      if (current_in_b)
++         b_dom[++b_dom_index] = current;
++      else
++         a_dom[++a_dom_index] = current;
+    }
+ 
+    return false;
+diff --git a/src/freedreno/ir3/ir3_nir.c b/src/freedreno/ir3/ir3_nir.c
+index b98502cf3..3d4fa1db2 100644
+--- a/src/freedreno/ir3/ir3_nir.c
++++ b/src/freedreno/ir3/ir3_nir.c
+@@ -812,6 +812,10 @@ ir3_finalize_nir(struct ir3_compiler *compiler,
+     */
+    nir_lower_idiv_options idiv_options = {
+       .allow_fp16 = true,
++      /* a8xx umul_high is 5 instructions (mull.u + 3x mad32.u16 +
++       * shb).  rcp was +1 ulp on a690, x2-90 and a830.
++       */
++      .fp32_udiv_correction = true,
+    };
+    bool progress = OPT(s, nir_opt_idiv_const, 8);
+    progress |= OPT(s, nir_lower_idiv, &idiv_options);
+@@ -1121,6 +1125,7 @@ ir3_nir_post_finalize(struct ir3_shader *shader)
+ 
+    const nir_lower_idiv_options lower_idiv_options = {
+       .allow_fp16 = true,
++      .fp32_udiv_correction = true,
+    };
+    NIR_PASS(_, s, nir_lower_idiv,
+             &lower_idiv_options); /* idiv generated by cube lowering */
+diff --git a/src/freedreno/vulkan/tu_clear_blit.cc b/src/freedreno/vulkan/tu_clear_blit.cc
+index 5ae669233..1fcc64a1c 100644
+--- a/src/freedreno/vulkan/tu_clear_blit.cc
++++ b/src/freedreno/vulkan/tu_clear_blit.cc
+@@ -6049,6 +6049,12 @@ store_3d_blit(struct tu_cmd_buffer *cmd,
+    const struct fdl6_view *src_fdl_view = tu_image_view_fdl_view(src_iview, separate_stencil);
+    const struct fdl6_view *dst_fdl_view = tu_image_view_fdl_view(dst_iview, separate_stencil);
+ 
++   /* sync GMEM writes with CACHE. */
++   tu_emit_event_write<CHIP>(cmd, cs, FD_CACHE_INVALIDATE);
++
++   /* Wait for CACHE_INVALIDATE to land. Without a WFI, CP_REG_TO_SCRATCH may read stale values. */
++   tu_cs_emit_wfi(cs);
++
+    /* RB_CNTL/GRAS_SC_BIN_CNTL are normally only set once and they
+     * aren't set until we know whether we're HW binning or not, and we want to
+     * avoid a dependence on that here to be able to store attachments before
+@@ -6070,12 +6076,6 @@ store_3d_blit(struct tu_cmd_buffer *cmd,
+ 
+    r3d_src_gmem<CHIP>(cmd, cs, src_fdl_view, src_format, dst_format, gmem_offset, cpp);
+ 
+-   /* sync GMEM writes with CACHE. */
+-   tu_emit_event_write<CHIP>(cmd, cs, FD_CACHE_INVALIDATE);
+-
+-   /* Wait for CACHE_INVALIDATE to land */
+-   tu_cs_emit_wfi(cs);
+-
+    r3d_run(cmd, cs);
+ 
+    r3d_teardown<CHIP>(cmd, cs);
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+index f78a9ceb1..563440d89 100644
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -5388,6 +5388,9 @@ tu_CmdBeginTransformFeedbackEXT(VkCommandBuffer commandBuffer,
+                      { .cnt = 1, .wait_cache_flush = true });
+ 
+       if (offset) {
++         /* Without a WFI, CP_REG_RMW may read a stale value. */
++         tu_cs_emit_wfi(cs);
++
+          cs->rmw(VPC_SO_BUFFER_OFFSET(CHIP, idx), {
+             .src1_add = true,
+             .src0 = 0xffffffff,
+@@ -8363,6 +8366,10 @@ tu6_build_depth_plane_z_mode(struct tu_cmd_buffer *cmd, struct tu_cs *cs)
+        fs_kill_fragments)
+       zmode = A6XX_LATE_Z;
+ 
++   if (CHIP == A6XX && FD_QUIRK(cmd->device->physical_device->info, QCTDD05884411_stencil_toggle) &&
++       zmode == A6XX_EARLY_Z_LATE_Z && depth_format == VK_FORMAT_D32_SFLOAT_S8_UINT && stencil_test_enable)
++      zmode = A6XX_LATE_Z;
++
+    if ((stencil_test_enable && depth_format == VK_FORMAT_S8_UINT) ||
+        (ds_test_enable &&
+         (fs->fs.lrz.force_late_z || cmd->state.lrz.force_late_z)))
+@@ -9915,11 +9922,15 @@ tu_dispatch(struct tu_cmd_buffer *cmd,
+ 
+          cs->scratch_write(tu_scratch(tu_dispatch.scratch0), ~0);
+ 
+-         /* CP_REG_RMW and CP_REG_TO_SCRATCH implicitly do a CP_WAIT_FOR_IDLE
+-          * *and* CP_WAIT_FOR_ME, which is a full pipeline stall that we don't
+-          * want, so manually wait for the CP_MEM_TO_REG write to land and
+-          * then skip waiting below with SKIP_WAIT_FOR_ME.
++         /* CP_REG_RMW and CP_REG_TO_SCRATCH implicitly do a CP_WAIT_FOR_ME
++          * and on A750 CP_WAIT_FOR_IDLE (which is a full pipeline stall) that
++          * we don't want, so manually wait for the CP_MEM_TO_REG write to land
++          * and then skip waiting below with SKIP_WAIT_FOR_ME.
++          *
++          * On A8XX, the RMWs may still read a stale SP_CS_NDRANGE_1 without a WFI.
+           */
++         if (CHIP >= A8XX)
++            tu_cs_emit_wfi(cs);
+          tu_cs_emit_pkt7(cs, CP_WAIT_FOR_ME, 0);
+ 
+          /* scratch0 = ((scratch0 & CS_NDRANGE_1) + -1
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+index 5ff28b1a2..d9aa2a826 100644
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -48,7 +48,7 @@ safe_ioctl(int fd, unsigned long request, void *arg)
+ }
+ 
+ static int
+-kgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)
++kgsl_context_create(struct tu_device *dev, uint32_t *context_id)
+ {
+    struct kgsl_drawctxt_create req = {
+       .flags = KGSL_CONTEXT_SAVE_GMEM |
+@@ -60,19 +60,106 @@ kgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)
+    if (ret)
+       return ret;
+ 
+-   queue->msm_queue_id = req.drawctxt_id;
++   *context_id = req.drawctxt_id;
++
++   return 0;
++}
++
++static int
++kgsl_submitqueue_new(struct tu_device *dev, struct tu_queue *queue)
++{
++   int ret = kgsl_context_create(dev, &queue->msm_queue_id);
++   if (ret)
++      return ret;
+ 
++   queue->kgsl_contexts[0] = {queue->msm_queue_id, 0};
++   queue->kgsl_context_index = 0;
+    return 0;
+ }
+ 
++static void
++kgsl_context_destroy(struct tu_device *dev, uint32_t context_id)
++{
++   struct kgsl_drawctxt_destroy req = { .drawctxt_id = context_id };
++   safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_DRAWCTXT_DESTROY, &req);
++}
++
+ static void
+ kgsl_submitqueue_close(struct tu_device *dev, struct tu_queue *queue)
+ {
+-   struct kgsl_drawctxt_destroy req = {
+-      .drawctxt_id = queue->msm_queue_id,
+-   };
++   for (unsigned i = queue->kgsl_context_index + 1; i > 0; --i)
++      kgsl_context_destroy(dev, queue->kgsl_contexts[i - 1].id);
++}
+ 
+-   safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_DRAWCTXT_DESTROY, &req);
++static bool
++kgsl_recovery_enabled(const struct tu_device *device)
++{
++   return fd_dev_gen(&device->physical_device->dev_id) == 6 || fd_dev_gen(&device->physical_device->dev_id) == 8;
++}
++
++/* Context entries are published by the submit thread under submit_mutex.
++ * Readers keep their original context ID. An invalidation racing with a
++ * replacement can therefore only update the entry it actually observed.
++ */
++static uint32_t *
++kgsl_context_invalid_flag(struct tu_queue *queue, uint32_t context_id,
++                          unsigned *index)
++{
++   for (unsigned i = p_atomic_read(&queue->kgsl_context_index) + 1; i > 0; --i) {
++      if (queue->kgsl_contexts[i - 1].id == context_id) {
++         *index = i - 1;
++         return &queue->kgsl_contexts[i - 1].invalid;
++      }
++   }
++   return nullptr;
++}
++
++static bool
++kgsl_context_abandoned(struct tu_queue *queue, uint32_t context_id)
++{
++   if (!kgsl_recovery_enabled(queue->device))
++      return false;
++
++   unsigned index;
++   uint32_t *invalid = kgsl_context_invalid_flag(queue, context_id, &index);
++   return invalid && p_atomic_read(invalid);
++}
++
++static bool
++kgsl_record_context_fault(struct tu_queue *queue, uint32_t context_id,
++                          int error)
++{
++   if (!kgsl_recovery_enabled(queue->device) || (error != ENOENT && error != EDEADLK))
++      return false;
++
++   unsigned index;
++   uint32_t *invalid = kgsl_context_invalid_flag(queue, context_id, &index);
++   if (!invalid || index + 1 == ARRAY_SIZE(queue->kgsl_contexts))
++      return false;
++
++   p_atomic_set(invalid, 1u);
++   return true;
++}
++
++/* Called under submit_mutex. Retain invalid IDs until queue teardown so
++ * old timestamps cannot alias a freshly allocated kernel context.
++ */
++static bool
++kgsl_replace_context(struct tu_queue *queue)
++{
++   const unsigned next = queue->kgsl_context_index + 1;
++   if (next == ARRAY_SIZE(queue->kgsl_contexts))
++      return false;
++
++   uint32_t new_id;
++   if (kgsl_context_create(queue->device, &new_id))
++      return false;
++
++   queue->kgsl_contexts[next] = {new_id, 0};
++   p_atomic_set(&queue->kgsl_context_index, next);
++   p_atomic_set(&queue->fence, -1);
++   p_atomic_set(&queue->msm_queue_id, new_id);
++   return true;
+ }
+ 
+ static void kgsl_bo_finish(struct tu_device *dev, struct tu_bo *bo);
+@@ -716,6 +803,7 @@ struct kgsl_syncobj
+    enum kgsl_syncobj_state state;
+ 
+    struct tu_queue *queue;
++   uint32_t context_id;
+    uint32_t timestamp;
+ 
+    int fd;
+@@ -776,13 +864,13 @@ kgsl_syncobj_dup(struct tu_device *device, const struct kgsl_syncobj *s, struct
+ }
+ 
+ static int
+-timestamp_to_fd(struct tu_queue *queue, uint32_t timestamp)
++timestamp_to_fd(struct tu_queue *queue, uint32_t context_id, uint32_t timestamp)
+ {
+    int fd;
+    struct kgsl_timestamp_event event = {
+       .type = KGSL_TIMESTAMP_EVENT_FENCE,
+       .timestamp = timestamp,
+-      .context_id = queue->msm_queue_id,
++      .context_id = context_id,
+       .priv = &fd,
+       .len = sizeof(fd),
+    };
+@@ -798,7 +886,7 @@ static int
+ kgsl_syncobj_ts_to_fd(const struct kgsl_syncobj *syncobj)
+ {
+    assert(syncobj->state == KGSL_SYNCOBJ_STATE_TS);
+-   return timestamp_to_fd(syncobj->queue, syncobj->timestamp);
++   return timestamp_to_fd(syncobj->queue, syncobj->context_id, syncobj->timestamp);
+ }
+ 
+ /* return true if timestamp a is greater (more recent) then b
+@@ -859,36 +947,63 @@ kgsl_timestamp_error(
+                     operation, context_id, timestamp, error, strerror(error));
+ }
+ 
+-static VkResult
+-kgsl_poll_timestamp(struct tu_device *device, unsigned int context_id, unsigned int timestamp)
++static int
++kgsl_read_timestamp(struct tu_device *device, uint32_t context_id,
++                    uint32_t type, uint32_t *timestamp)
+ {
+    struct kgsl_cmdstream_readtimestamp_ctxtid read = {
+       .context_id = context_id,
+-      .type = KGSL_TIMESTAMP_RETIRED,
++      .type = type,
++      .timestamp = 0,
+    };
+ 
+-   if (safe_ioctl(device->fd, IOCTL_KGSL_CMDSTREAM_READTIMESTAMP_CTXTID, &read))
++   const int ret = safe_ioctl(device->fd, IOCTL_KGSL_CMDSTREAM_READTIMESTAMP_CTXTID, &read);
++   if (!ret)
++      *timestamp = read.timestamp;
++   return ret;
++}
++
++static VkResult
++kgsl_poll_timestamp(struct tu_queue *queue, uint32_t context_id, uint32_t timestamp)
++{
++   struct tu_device *device = queue->device;
++   uint32_t retired;
++   if (kgsl_read_timestamp(device, context_id, KGSL_TIMESTAMP_RETIRED, &retired)) {
++      const int error = errno;
++      if (kgsl_record_context_fault(queue, context_id, error))
++         return VK_SUCCESS;
++
+       return vk_errorf(device, VK_ERROR_UNKNOWN, "KGSL timestamp read failed: context %u, timestamp %u, errno %d (%s)",
+-                       context_id, timestamp, errno, strerror(errno));
++                       context_id, timestamp, error, strerror(error));
++   }
+ 
+-   return timestamp_cmp(read.timestamp, timestamp) ? VK_SUCCESS : VK_TIMEOUT;
++   return timestamp_cmp(retired, timestamp) ? VK_SUCCESS : VK_TIMEOUT;
+ }
+ 
+ /* safe_ioctl is not enough as restarted waits would not adjust the timeout
+  * which could lead to waiting substantially longer than requested
+  */
+ static VkResult
+-wait_timestamp_safe(struct tu_device *device, unsigned int context_id, unsigned int timestamp, uint64_t abs_timeout_ns)
++wait_timestamp_safe(struct tu_queue *queue, uint32_t context_id,
++                    uint32_t timestamp, uint64_t abs_timeout_ns)
+ {
++   struct tu_device *device = queue->device;
++   if (kgsl_context_abandoned(queue, context_id))
++      return VK_SUCCESS;
++
+    struct kgsl_device_waittimestamp_ctxtid wait = {
+       .context_id = context_id,
+       .timestamp = timestamp,
+    };
+ 
++   bool saw_fault_notification = false;
+    while (true) {
+       int timeout_ms = get_relative_ms(abs_timeout_ns);
+-      if (timeout_ms == 0)
+-         return kgsl_poll_timestamp(device, context_id, timestamp);
++      if (timeout_ms == 0) {
++         if (saw_fault_notification)
++            return VK_TIMEOUT;
++         return kgsl_poll_timestamp(queue, context_id, timestamp);
++      }
+ 
+       wait.timeout = timeout_ms;
+       int ret = ioctl(device->fd, IOCTL_KGSL_DEVICE_WAITTIMESTAMP_CTXTID, &wait);
+@@ -896,6 +1011,17 @@ wait_timestamp_safe(struct tu_device *device, unsigned int context_id, unsigned
+          return VK_SUCCESS;
+ 
+       const int error = errno;
++      if (kgsl_record_context_fault(queue, context_id, error))
++         return VK_SUCCESS;
++
++      /* KGSL reports a prior fault after completing the wait. Recheck
++       * through WAIT so an invalid context cannot pass on a retired stamp.
++       */
++      if (error == EPROTO && kgsl_recovery_enabled(queue->device) && !saw_fault_notification) {
++         saw_fault_notification = true;
++         continue;
++      }
++
+       if (error != EINTR && error != EAGAIN)
+          return kgsl_timestamp_error(device, context_id, timestamp, "wait", error);
+    }
+@@ -907,7 +1033,8 @@ kgsl_queue_wait_fence(struct tu_queue *queue, uint32_t fence,
+ {
+    uint64_t abs_timeout_ns = os_time_get_absolute_timeout(timeout_ns);
+ 
+-   return wait_timestamp_safe(queue->device, queue->msm_queue_id, fence, abs_timeout_ns);
++   return wait_timestamp_safe(queue, p_atomic_read(&queue->msm_queue_id),
++                              fence, abs_timeout_ns);
+ }
+ 
+ static VkResult
+@@ -957,7 +1084,7 @@ kgsl_syncobj_wait(struct tu_device *device,
+       return VK_TIMEOUT;
+ 
+    case KGSL_SYNCOBJ_STATE_TS: {
+-      return wait_timestamp_safe(device, s->queue->msm_queue_id, s->timestamp, abs_timeout_ns);
++      return wait_timestamp_safe(s->queue, s->context_id, s->timestamp, abs_timeout_ns);
+    }
+ 
+    case KGSL_SYNCOBJ_STATE_FD: {
+@@ -993,6 +1120,7 @@ kgsl_syncobj_wait_any(struct tu_device* device, struct kgsl_syncobj **syncobjs,
+ 
+    uint32_t num_fds = 0;
+    struct tu_queue *queue = NULL;
++   uint32_t context_id = UINT32_MAX;
+    struct kgsl_syncobj *sync = NULL;
+ 
+    /* Simple case, we already have a signal one */
+@@ -1007,11 +1135,14 @@ kgsl_syncobj_wait_any(struct tu_device* device, struct kgsl_syncobj **syncobjs,
+     */
+    bool convert_ts_to_fd = false;
+    kgsl_syncobj_foreach_state(syncobjs, KGSL_SYNCOBJ_STATE_TS) {
+-      if (queue != NULL && sync->queue != queue) {
++      if (kgsl_context_abandoned(sync->queue, sync->context_id))
++         return VK_SUCCESS;
++
++      if (queue != NULL && sync->context_id != context_id)
+          convert_ts_to_fd = true;
+-         break;
+-      }
++
+       queue = sync->queue;
++      context_id = sync->context_id;
+    }
+ 
+    /* If we have no FD nor TS syncobjs then we can return immediately */
+@@ -1032,7 +1163,7 @@ kgsl_syncobj_wait_any(struct tu_device* device, struct kgsl_syncobj **syncobjs,
+    if (convert_ts_to_fd) {
+       kgsl_syncobj_foreach_state(syncobjs, KGSL_SYNCOBJ_STATE_TS) {
+          struct pollfd *poll_fd = static_cast<struct pollfd *>(u_vector_add(&poll_fds));
+-         poll_fd->fd = timestamp_to_fd(sync->queue, sync->timestamp);
++         poll_fd->fd = kgsl_syncobj_ts_to_fd(sync);
+          if (poll_fd->fd < 0) {
+             result = kgsl_sync_error(device, "timestamp fence creation", errno);
+             goto finish;
+@@ -1052,7 +1183,7 @@ kgsl_syncobj_wait_any(struct tu_device* device, struct kgsl_syncobj **syncobjs,
+ 
+       if (num_fds && queue) {
+          struct pollfd *poll_fd = static_cast<struct pollfd *>(u_vector_add(&poll_fds));
+-         poll_fd->fd = timestamp_to_fd(queue, lowest_timestamp);
++         poll_fd->fd = timestamp_to_fd(queue, context_id, lowest_timestamp);
+          if (poll_fd->fd < 0) {
+             result = kgsl_sync_error(device, "timestamp fence creation", errno);
+             goto finish;
+@@ -1071,7 +1202,7 @@ kgsl_syncobj_wait_any(struct tu_device* device, struct kgsl_syncobj **syncobjs,
+    }
+ 
+    if (!use_poll) {
+-      result = wait_timestamp_safe(device, queue->msm_queue_id, lowest_timestamp, MIN2(abs_timeout_ns, INT64_MAX));
++      result = wait_timestamp_safe(queue, context_id, lowest_timestamp, MIN2(abs_timeout_ns, INT64_MAX));
+    } else {
+       int ret, i;
+ 
+@@ -1134,6 +1265,11 @@ kgsl_syncobj_export(struct tu_device *device, struct kgsl_syncobj *s, int *pFd)
+    }
+ 
+    case KGSL_SYNCOBJ_STATE_TS: {
++      if (kgsl_context_abandoned(s->queue, s->context_id)) {
++         *pFd = -1;
++         return VK_SUCCESS;
++      }
++
+       int fd = kgsl_syncobj_ts_to_fd(s);
+       if (fd < 0)
+          return kgsl_sync_error(device, "timestamp fence export", errno);
+@@ -1175,7 +1311,9 @@ kgsl_syncobj_merge(struct tu_device *device,
+ 
+    for (uint32_t i = 0; i < count; ++i) {
+       const struct kgsl_syncobj *sync = syncobjs[i];
+-      if (sync->state == KGSL_SYNCOBJ_STATE_SIGNALED)
++      if (sync->state == KGSL_SYNCOBJ_STATE_SIGNALED ||
++          (sync->state == KGSL_SYNCOBJ_STATE_TS &&
++           kgsl_context_abandoned(sync->queue, sync->context_id)))
+          continue;
+       if (sync->state == KGSL_SYNCOBJ_STATE_UNSIGNALED) {
+          kgsl_syncobj_reset(&ret);
+@@ -1191,7 +1329,7 @@ kgsl_syncobj_merge(struct tu_device *device,
+          continue;
+       }
+ 
+-      if (ret.state == KGSL_SYNCOBJ_STATE_TS && sync->state == KGSL_SYNCOBJ_STATE_TS && ret.queue == sync->queue) {
++      if (ret.state == KGSL_SYNCOBJ_STATE_TS && sync->state == KGSL_SYNCOBJ_STATE_TS && ret.context_id == sync->context_id) {
+          /* On the same queue we can pick the highest TS, since we wait for all. */
+          ret.timestamp = max_ts(ret.timestamp, sync->timestamp);
+          continue;
+@@ -1508,6 +1646,13 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+    uint64_t start_ts = tu_perfetto_begin_submit();
+ #endif
+ 
++   const bool can_replace = !submit->bind_cmds.size && !u_trace_submission_data;
++   if (kgsl_context_abandoned(queue, queue->msm_queue_id) &&
++       (!can_replace || !kgsl_replace_context(queue))) {
++      return vk_device_set_lost(&queue->device->vk,
++                                "KGSL context lost and not replaceable");
++   }
++
+    if (submit->commands.size == 0 && submit->bind_cmds.size == 0) {
+       /* This handles the case where we have a wait and no commands to submit.
+        * It is necessary to handle this case separately as the kernel will not
+@@ -1527,6 +1672,7 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+          last_submit_sync = (struct kgsl_syncobj) {
+             .state = KGSL_SYNCOBJ_STATE_TS,
+             .queue = queue,
++            .context_id = queue->msm_queue_id,
+             .timestamp = queue->fence,
+          };
+       else
+@@ -1635,7 +1781,7 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+       break;
+ 
+    case KGSL_SYNCOBJ_STATE_TS:
+-      ts.context_id = wait_sync.queue->msm_queue_id;
++      ts.context_id = wait_sync.context_id;
+       ts.timestamp = wait_sync.timestamp;
+ 
+       has_sync = true;
+@@ -1684,9 +1830,34 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+       ret = safe_ioctl(queue->device->physical_device->local_fd,
+                        IOCTL_KGSL_GPU_COMMAND, &req);
+ 
+-      const int error = errno;
+-      /* EPROTO - Device faulted since the last check. */
++      int error = ret ? errno : 0;
++      /* KGSL rejects invalid or detached contexts before queueing command
++       * work. Retry that request once, using a fresh context and preserving
++       * its wait. A timestamp from an invalid context cannot be replayed.
++       */
++      if (ret && can_replace &&
++          kgsl_record_context_fault(queue, req.context_id, error) &&
++          !(wait_sync.state == KGSL_SYNCOBJ_STATE_TS &&
++            kgsl_context_abandoned(wait_sync.queue, wait_sync.context_id)) &&
++          kgsl_replace_context(queue)) {
++         req.context_id = queue->msm_queue_id;
++         req.timestamp = 0;
++         ret = safe_ioctl(queue->device->physical_device->local_fd,
++                          IOCTL_KGSL_GPU_COMMAND, &req);
++         error = ret ? errno : 0;
++      }
++
++      /* EPROTO is a notification after queueing. Never retry that submit. */
+       profiling_submitted = profiling_buffer && (ret == 0 || error == EPROTO);
++      if (ret && error == EPROTO && kgsl_recovery_enabled(queue->device) &&
++          !kgsl_read_timestamp(queue->device, req.context_id,
++                               KGSL_TIMESTAMP_QUEUED, &req.timestamp)) {
++         const uint32_t previous = queue->fence;
++         if (previous == UINT32_MAX ? req.timestamp != 0 :
++             req.timestamp != previous && timestamp_cmp(req.timestamp, previous))
++            ret = 0;
++      }
++
+       if (ret) {
+          kgsl_syncobj_destroy(&wait_sync);
+          result = vk_device_set_lost(&queue->device->vk, "submit failed: %s\n", strerror(error));
+@@ -1779,6 +1950,7 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+       kgsl_syncobj_reset(signal_sync);
+       signal_sync->state = KGSL_SYNCOBJ_STATE_TS;
+       signal_sync->queue = queue;
++      signal_sync->context_id = queue->msm_queue_id;
+       signal_sync->timestamp = timestamp;
+    }
+ 
+@@ -1843,9 +2015,17 @@ kgsl_device_check_status(struct tu_device *device)
+          * KGSL_CTX_STAT_* for the worst reset that happened since the last time it
+          * was queried on that queue.
+          */
+-         uint32_t value = device->queues[i][q].msm_queue_id;
++         struct tu_queue *queue = &device->queues[i][q];
++         const uint32_t context_id = p_atomic_read(&queue->msm_queue_id);
++         if (kgsl_context_abandoned(queue, context_id))
++            continue;
++
++         uint32_t value = context_id;
+          VkResult status = get_kgsl_prop(device->fd, KGSL_PROP_GPU_RESET_STAT,
+                                        &value, sizeof(value));
++         if (kgsl_context_abandoned(queue, context_id))
++            continue;
++
+          if (status != VK_SUCCESS)
+             return vk_device_set_lost(&device->vk, "Failed to get GPU reset status");
+ 
+diff --git a/src/freedreno/vulkan/tu_pipeline.cc b/src/freedreno/vulkan/tu_pipeline.cc
+index 654c82369..7c32a0340 100644
+--- a/src/freedreno/vulkan/tu_pipeline.cc
++++ b/src/freedreno/vulkan/tu_pipeline.cc
+@@ -53,6 +53,11 @@ emit_load_state(struct tu_cs *cs, unsigned opcode, enum a6xx_state_type st,
+    tu_cs_emit_qw(cs, offset | (base << 28));
+ }
+ 
++/* Combined image samplers need two CP_LOAD_STATE6 packets per array element and stage, and each packet costs CP time,
++ * so we have to put some limit to reduce CP overhead. From tests preloading more than 16 is never beneficial.
++ */
++#define TU_MAX_PRELOAD_COMBINED_SAMPLERS_PER_STAGE 16
++
+ static unsigned
+ tu6_load_state_size(struct tu_pipeline *pipeline,
+                     struct tu_pipeline_layout *layout)
+@@ -98,7 +103,7 @@ tu6_load_state_size(struct tu_pipeline *pipeline,
+             /* Because of how we pack combined images and samplers, we
+              * currently can't use one packet for the whole array.
+              */
+-            count = stage_count * binding->array_size * 2;
++            count = stage_count * MIN2(binding->array_size, TU_MAX_PRELOAD_COMBINED_SAMPLERS_PER_STAGE) * 2;
+             break;
+          case VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT:
+          case VK_DESCRIPTOR_TYPE_INLINE_UNIFORM_BLOCK:
+@@ -125,6 +130,10 @@ tu6_emit_load_state(struct tu_device *device,
+    struct tu_cs cs;
+    tu_cs_begin_sub_stream(&pipeline->cs, size, &cs);
+ 
++   unsigned combined_samplers_budget[MESA_SHADER_STAGES];
++   for (unsigned s = 0; s < MESA_SHADER_STAGES; s++)
++      combined_samplers_budget[s] = TU_MAX_PRELOAD_COMBINED_SAMPLERS_PER_STAGE;
++
+    for (unsigned i = 0; i < layout->num_sets; i++) {
+       /* From 13.2.7. Descriptor Set Binding:
+        *
+@@ -226,7 +235,9 @@ tu6_emit_load_state(struct tu_device *device,
+                /* TODO: We could emit less CP_LOAD_STATE6 if we used
+                 * struct-of-arrays instead of array-of-structs.
+                 */
+-               for (unsigned i = 0; i < count; i++) {
++               unsigned num = MIN2(count, combined_samplers_budget[stage]);
++               combined_samplers_budget[stage] -= num;
++               for (unsigned i = 0; i < num; i++) {
+                   unsigned tex_offset = offset + 2 * i * FDL6_TEX_CONST_DWORDS;
+                   unsigned sam_offset = offset + (2 * i + 1) * FDL6_TEX_CONST_DWORDS;
+                   emit_load_state(&cs, tu6_stage2opcode(stage),
+diff --git a/src/freedreno/vulkan/tu_query_pool.cc b/src/freedreno/vulkan/tu_query_pool.cc
+index 98c51913b..48b2b70de 100644
+--- a/src/freedreno/vulkan/tu_query_pool.cc
++++ b/src/freedreno/vulkan/tu_query_pool.cc
+@@ -26,7 +26,7 @@
+ #include "tu_rmv.h"
+ 
+ #define NSEC_PER_SEC 1000000000ull
+-#define WAIT_TIMEOUT 5
++#define WAIT_TIMEOUT 1
+ #define __COUNTER_REG(CHIP, name) __RBBM_PIPESTAT_ ## name <CHIP>({})
+ #define COUNTER_REG(name) __COUNTER_REG(CHIP, name)
+ 
+@@ -624,11 +624,15 @@ wait_for_available(struct tu_device *device, struct tu_query_pool *pool,
+    struct query_slot *slot = slot_address(pool, query);
+    uint64_t abs_timeout = os_time_get_absolute_timeout(
+          WAIT_TIMEOUT * NSEC_PER_SEC);
++   const uint64_t spin_until = os_time_get_nano() + 200000;
+    while(os_time_get_nano() < abs_timeout) {
+       if (query_is_available(slot))
+          return VK_SUCCESS;
++      /* Neon Box X: don't keep a fast core busy for the whole wait. */
++      if (os_time_get_nano() > spin_until)
++         os_time_sleep(50);
+    }
+-   return vk_error(device, VK_TIMEOUT);
++   return VK_TIMEOUT;
+ }
+ 
+ /* Writes a query value to a buffer from the CPU. */
+@@ -688,6 +692,7 @@ get_query_pool_results(struct tu_device *device,
+ {
+    char *result_base = static_cast<char *>(pData);
+    VkResult result = VK_SUCCESS;
++   bool gave_up = false;
+    for (uint32_t i = 0; i < queryCount; i++) {
+       uint32_t query = firstQuery + i;
+       struct query_slot *slot = slot_address(pool, query);
+@@ -696,9 +701,28 @@ get_query_pool_results(struct tu_device *device,
+       uint32_t statistics = pool->vk.pipeline_statistics;
+ 
+       if ((flags & VK_QUERY_RESULT_WAIT_BIT) && !available) {
+-         VkResult wait_result = wait_for_available(device, pool, query);
+-         if (wait_result != VK_SUCCESS)
+-            return wait_result;
++         /* Neon Box X: a query whose work was never submitted, or was lost with
++          * a GPU context, never becomes available. An emulator treats the
++          * error as fatal, so for occlusion report "visible" (it only costs a
++          * draw) and wait for just one such query per call.
++          */
++         VkResult wait_result = gave_up ? VK_TIMEOUT : wait_for_available(device, pool, query);
++         if (wait_result != VK_SUCCESS) {
++            VkResult status = vk_device_check_status(&device->vk);
++            if (status != VK_SUCCESS)
++               return status;
++            if (pool->vk.query_type != VK_QUERY_TYPE_OCCLUSION)
++               return vk_error(device, wait_result);
++            gave_up = true;
++            uint64_t visible = 1;
++            write_query_value_cpu(result_base, 0, &visible, flags);
++            if (flags & VK_QUERY_RESULT_WITH_AVAILABILITY_BIT) {
++               uint64_t no = 0;
++               write_query_value_cpu(result_base, 1, &no, flags);
++            }
++            result_base += stride;
++            continue;
++         }
+          available = true;
+       } else if (!(flags & VK_QUERY_RESULT_PARTIAL_BIT) && !available) {
+          /* From the Vulkan 1.1.130 spec:
+diff --git a/src/freedreno/vulkan/tu_queue.h b/src/freedreno/vulkan/tu_queue.h
+index 48f2ea982..32bde9b3c 100644
+--- a/src/freedreno/vulkan/tu_queue.h
++++ b/src/freedreno/vulkan/tu_queue.h
+@@ -26,6 +26,11 @@ struct tu_queue
+ 
+    enum tu_queue_type type;
+    uint32_t msm_queue_id;
++   struct {
++      uint32_t id;
++      uint32_t invalid;
++   } kgsl_contexts[4];
++   uint32_t kgsl_context_index;
+    uint32_t priority;
+ 
+    uint32_t sparse_queue_id;

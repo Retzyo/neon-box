@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="@ID@" android:versionCode="@CODE@" android:versionName="@VER@">
+    <!-- Play Protect refuses to install an app with a target more than two versions behind Android's own. -->
+    <uses-sdk android:minSdkVersion="33" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <uses-feature android:name="android.hardware.gamepad" android:required="false"/>
+    <uses-feature android:name="android.software.leanback" android:required="false"/>
+    <uses-feature android:name="android.hardware.vulkan.level" android:version="0" android:required="false"/>
+    <queries>
+        <package android:name="app.neonboxx"/><package android:name="dev.eden.eden_emulator"/><package android:name="dev.legacy.eden_emulator"/>
+        <package android:name="com.limelight"/><package android:name="com.valvesoftware.steamlink"/><package android:name="com.nvidia.geforcenow"/>
+        <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="content" android:mimeType="*/*"/></intent>
+    </queries>
+    <application android:label="@NAME@" android:icon="@mipmap/ic_launcher" android:banner="@mipmap/banner" android:theme="@style/App" android:appCategory="game" android:isGame="true" android:allowBackup="true" android:fullBackupContent="@xml/backup" android:dataExtractionRules="@xml/backup_rules" android:allowNativeHeapPointerTagging="false" android:hardwareAccelerated="true" android:extractNativeLibs="true" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="true" android:resizeableActivity="true">
+        <meta-data android:name="android.game_mode_config" android:resource="@xml/game_mode"/>
+        <activity android:name="com.retsyo.neonbox.MainActivity" android:exported="true" android:launchMode="singleTask" android:screenOrientation="fullUser" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent-filter>
+        </activity>
+        <activity android:name="com.retsyo.neonbox.GameActivity" android:exported="false" android:process=":game" android:launchMode="singleTask" android:taskAffinity="@ID@.game" android:excludeFromRecents="true" android:theme="@style/Game" android:screenOrientation="fullUser" android:preferMinimalPostProcessing="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"/>
+        <!-- The Xbox engine runs on SDL and its library fixes this class name. It shares the game process and the game screen. -->
+        <activity android:name="com.rfandango.haku_x.NativeCoreActivity" android:exported="false" android:process=":game" android:launchMode="singleTask" android:taskAffinity="@ID@.game" android:excludeFromRecents="true" android:theme="@style/Game" android:screenOrientation="sensorLandscape" android:preferMinimalPostProcessing="true" android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|layoutDirection|locale"/>
+        <activity android:name="com.retsyo.neonbox.Relaunch" android:exported="false" android:theme="@style/Game" android:screenOrientation="sensorLandscape" android:taskAffinity="@ID@.game" android:excludeFromRecents="true" android:noHistory="true"/>
+        <!-- Reads the names and covers of Switch games. In a process of its own, because the engine's library is large and a broken game file must not end the menu. -->
+        <service android:name="com.retsyo.neonbox.SwitchShelfService" android:exported="false" android:process=":reader"/>
+        <provider android:name="com.retsyo.neonbox.FileProvider" android:authorities="@ID@.files" android:exported="false" android:grantUriPermissions="true"/>
+    </application>
+</manifest>

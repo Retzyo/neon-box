@@ -1,0 +1,63 @@
+diff --git a/src/android/app/src/main/jni/CMakeLists.txt b/src/android/app/src/main/jni/CMakeLists.txt
+index 3a61599..f84969f 100644
+--- a/src/android/app/src/main/jni/CMakeLists.txt
++++ b/src/android/app/src/main/jni/CMakeLists.txt
+@@ -37,3 +37,6 @@ endif()
+ set(CPACK_PACKAGE_EXECUTABLES ${CPACK_PACKAGE_EXECUTABLES} yuzu-android)
+ 
+ target_link_options(yuzu-android PRIVATE "-Wl,-Bsymbolic")
++
++# Neon Box: a name of its own, next to the other two engines.
++set_target_properties(yuzu-android PROPERTIES OUTPUT_NAME hokkaido-android)
+diff --git a/src/android/app/src/main/jni/native.cpp b/src/android/app/src/main/jni/native.cpp
+index d9d58e0..8be08c7 100644
+--- a/src/android/app/src/main/jni/native.cpp
++++ b/src/android/app/src/main/jni/native.cpp
+@@ -1741,6 +1741,16 @@ jint Java_org_yuzu_yuzu_1emu_NativeLibrary_loadAmiibo(JNIEnv* env, jobject jobj,
+     return static_cast<jint>(info);
+ }
+ 
++// Neon Box loads this library with System.loadLibrary alone, like Eden's.
++extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
++    JNIEnv* env;
++    if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) {
++        return JNI_ERR;
++    }
++    Common::Android::Initialize(vm, env);
++    return JNI_VERSION_1_6;
++}
++
+ extern "C" JNIEXPORT void JNICALL
+ Java_org_yuzu_yuzu_1emu_NativeLibrary_initJvm(JNIEnv *env, jclass clazz) {
+     JavaVM *vm;
+diff --git a/src/audio_core/CMakeLists.txt b/src/audio_core/CMakeLists.txt
+index a8592fd..9deaa2a 100644
+--- a/src/audio_core/CMakeLists.txt
++++ b/src/audio_core/CMakeLists.txt
+@@ -243,11 +243,14 @@ if (ENABLE_CUBEB)
+     target_compile_definitions(audio_core PRIVATE HAVE_CUBEB=1)
+ endif()
+ 
++# Neon Box: SDL brings its own JNI_OnLoad and Java classes; Android has Oboe and Cubeb.
++if (NOT ANDROID)
+ target_sources(audio_core PRIVATE
+     sink/sdl3_sink.cpp
+     sink/sdl3_sink.h)
+ 
+ target_link_libraries(audio_core PRIVATE SDL3::SDL3)
+ target_compile_definitions(audio_core PRIVATE HAVE_SDL3)
++endif()
+ 
+ create_target_directory_groups(audio_core)
+diff --git a/src/common/android/android_common.h b/src/common/android/android_common.h
+index a16add3..976259d 100644
+--- a/src/common/android/android_common.h
++++ b/src/common/android/android_common.h
+@@ -7,6 +7,7 @@
+ #pragma once
+ 
+ #include <string>
++#include <vector>
+ 
+ #include <jni.h>
+ #include "common/common_types.h"

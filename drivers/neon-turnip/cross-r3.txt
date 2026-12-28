@@ -1,0 +1,23 @@
+# Android NDK r29, arm64, Android 11 and newer. NDK is the folder that holds android-ndk-r29.
+[constants]
+ndk = '/path/to/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin'
+cpu = ['-march=armv8.2-a+fp16+dotprod', '-mtune=cortex-a77', '-ffunction-sections', '-fdata-sections']
+ld = ['-Wl,--gc-sections', '-Wl,-z,max-page-size=16384', '-Wl,-z,relro', '-Wl,-z,now', '-Wl,--build-id=sha1', '-static-libstdc++', '-Wl,--pack-dyn-relocs=none']
+[binaries]
+ar = ndk / 'llvm-ar'
+c = [ndk / 'aarch64-linux-android30-clang']
+cpp = [ndk / 'aarch64-linux-android30-clang++']
+c_ld = 'lld'
+cpp_ld = 'lld'
+strip = ndk / 'llvm-strip'
+pkg-config = ['env', 'PKG_CONFIG_LIBDIR=/nonexistent', 'pkg-config']
+[built-in options]
+c_args = cpu
+cpp_args = cpu + ['-fno-exceptions', '-fno-unwind-tables', '-fno-asynchronous-unwind-tables']
+c_link_args = ld
+cpp_link_args = ld
+[host_machine]
+system = 'android'
+cpu_family = 'aarch64'
+cpu = 'armv8'
+endian = 'little'

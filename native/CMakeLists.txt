@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.22)
+project(neonbox LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+add_subdirectory(${ADRENOTOOLS_DIR} adrenotools)
+add_library(neonbox SHARED engine.cpp video_gl.cpp video_vk.cpp audio.cpp perf.cpp jni.cpp)
+target_include_directories(neonbox PRIVATE include)
+target_compile_options(neonbox PRIVATE -O2 -Wall -Wno-misleading-indentation -fvisibility=hidden)
+target_link_libraries(neonbox PRIVATE adrenotools android log EGL GLESv3 aaudio nativewindow)

@@ -1,0 +1,955 @@
+{
+ "systems": [
+  {
+   "id": "nes",
+   "name": "Nintendo",
+   "short": "NES",
+   "maker": "Nintendo",
+   "year": 1983,
+   "sign": "#ff4d5e",
+   "ext": [
+    "nes",
+    "fds",
+    "unf",
+    "unif"
+   ],
+   "dirs": [
+    "nes",
+    "famicom",
+    "fc",
+    "nintendo"
+   ],
+   "pad": "nes",
+   "cores": [
+    {
+     "id": "nes",
+     "name": "Nestopia UE",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/nestopia",
+     "fixed": {
+      "nestopia_blargg_ntsc_filter": "disabled"
+     }
+    }
+   ]
+  },
+  {
+   "id": "snes",
+   "name": "Super Nintendo",
+   "short": "SNES",
+   "maker": "Nintendo",
+   "year": 1990,
+   "sign": "#b388ff",
+   "ext": [
+    "sfc",
+    "smc",
+    "swc",
+    "fig"
+   ],
+   "dirs": [
+    "snes",
+    "sfc",
+    "super nintendo",
+    "super famicom",
+    "super nes",
+    "snes9x"
+   ],
+   "pad": "snes",
+   "cores": [
+    {
+     "id": "snes",
+     "name": "Snes9x",
+     "lic": "Snes9x non-commercial",
+     "url": "github.com/libretro/snes9x"
+    }
+   ]
+  },
+  {
+   "id": "n64",
+   "name": "Nintendo 64",
+   "short": "N64",
+   "maker": "Nintendo",
+   "year": 1996,
+   "sign": "#4dd2ff",
+   "ext": [
+    "n64",
+    "z64",
+    "v64"
+   ],
+   "dirs": [
+    "n64",
+    "nintendo 64",
+    "nintendo64"
+   ],
+   "pad": "n64",
+   "cores": [
+    {
+     "id": "n64",
+     "name": "Mupen64Plus-Next",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/mupen64plus-libretro-nx",
+     "fixed": {
+      "mupen64plus-rdp-plugin": "gliden64",
+      "mupen64plus-rsp-plugin": "hle",
+      "mupen64plus-cpucore": "dynamic_recompiler"
+     },
+     "api": "gl",
+     "levels": [
+      {
+       "mupen64plus-EnableNativeResFactor": "1"
+      },
+      {
+       "mupen64plus-EnableNativeResFactor": "2"
+      },
+      {
+       "mupen64plus-EnableNativeResFactor": "3"
+      },
+      {
+       "mupen64plus-EnableNativeResFactor": "4"
+      },
+      {
+       "mupen64plus-EnableNativeResFactor": "6"
+      }
+     ]
+    },
+    {
+     "id": "n64a",
+     "lib": "n64",
+     "name": "Mupen64Plus-Next + ParaLLEl-RDP",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/mupen64plus-libretro-nx",
+     "accurate": true,
+     "fixed": {
+      "mupen64plus-rdp-plugin": "parallel",
+      "mupen64plus-rsp-plugin": "parallel",
+      "mupen64plus-cpucore": "dynamic_recompiler"
+     },
+     "api": "vk",
+     "levels": [
+      {
+       "mupen64plus-parallel-rdp-upscaling": "1x"
+      },
+      {
+       "mupen64plus-parallel-rdp-upscaling": "1x"
+      },
+      {
+       "mupen64plus-parallel-rdp-upscaling": "1x"
+      },
+      {
+       "mupen64plus-parallel-rdp-upscaling": "2x"
+      },
+      {
+       "mupen64plus-parallel-rdp-upscaling": "4x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "gba",
+   "name": "Game Boy Advance",
+   "short": "GBA",
+   "maker": "Nintendo",
+   "year": 2001,
+   "sign": "#8c7bff",
+   "ext": [
+    "gba",
+    "gbc",
+    "gb"
+   ],
+   "dirs": [
+    "gba",
+    "gameboy advance",
+    "game boy advance",
+    "gb",
+    "gbc",
+    "game boy",
+    "game boy color",
+    "gameboy",
+    "gameboy color"
+   ],
+   "pad": "gba",
+   "cores": [
+    {
+     "id": "gba",
+     "name": "mGBA",
+     "lic": "MPL-2.0",
+     "url": "github.com/libretro/mgba"
+    }
+   ]
+  },
+  {
+   "id": "nds",
+   "name": "Nintendo DS",
+   "short": "DS",
+   "maker": "Nintendo",
+   "year": 2004,
+   "sign": "#e9f3f4",
+   "ext": [
+    "nds",
+    "dsi"
+   ],
+   "dirs": [
+    "nds",
+    "ds",
+    "nintendo ds",
+    "dsi",
+    "nintendo dsi"
+   ],
+   "pad": "nds",
+   "touch": true,
+   "cores": [
+    {
+     "id": "nds",
+     "name": "melonDS DS",
+     "lic": "GPL-3.0",
+     "url": "github.com/JesseTG/melonds-ds",
+     "fixed": {
+      "melonds_touch_mode": "auto",
+      "melonds_jit_enable": "enabled",
+      "melonds_number_of_screen_layouts": "2",
+      "melonds_threaded_renderer": "enabled"
+     }
+    }
+   ]
+  },
+  {
+   "id": "n3ds",
+   "name": "Nintendo 3DS",
+   "short": "3DS",
+   "maker": "Nintendo",
+   "year": 2011,
+   "sign": "#ff3b30",
+   "ext": [
+    "3ds",
+    "cci",
+    "cxi",
+    "3dsx",
+    "zcci",
+    "zcxi",
+    "z3dsx",
+    "app"
+   ],
+   "dirs": [
+    "3ds",
+    "nintendo 3ds",
+    "n3ds"
+   ],
+   "pad": "n3ds",
+   "touch": true,
+   "note": "n3ds_enc",
+   "cores": [
+    {
+     "id": "n3ds",
+     "name": "Azahar",
+     "lic": "GPL-2.0",
+     "url": "github.com/azahar-emu/azahar",
+     "lang": {
+      "key": "citra_language_value",
+      "pt-BR": "Portuguese",
+      "pt-PT": "Portuguese",
+      "es": "Spanish",
+      "it": "Italian",
+      "ru": "Russian",
+      "ja": "Japanese",
+      "ko": "Korean",
+      "zh-CN": "Simplified Chinese"
+     },
+     "fixed": {
+      "citra_use_disk_shader_cache": "enabled"
+     },
+     "api": "vk",
+     "apiOpt": {
+      "key": "citra_graphics_api",
+      "vk": "Vulkan",
+      "gl": "OpenGL"
+     },
+     "live": true,
+     "levels": [
+      {
+       "citra_resolution_factor": "1"
+      },
+      {
+       "citra_resolution_factor": "1"
+      },
+      {
+       "citra_resolution_factor": "2"
+      },
+      {
+       "citra_resolution_factor": "3"
+      },
+      {
+       "citra_resolution_factor": "5"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wiiu",
+   "name": "Nintendo Wii U",
+   "short": "Wii U",
+   "maker": "Nintendo",
+   "year": 2012,
+   "sign": "#35c3f0",
+   "ext": [
+    "wua",
+    "wux",
+    "wud",
+    "rpx",
+    "wuhb"
+   ],
+   "dirs": [
+    "wiiu",
+    "wii u",
+    "nintendo wii u",
+    "cemu"
+   ],
+   "disc": [
+    "iso"
+   ],
+   "minTier": 3,
+   "pad": "wiiu",
+   "touch": true,
+   "note": "wiiu",
+   "bios": [
+    {
+     "f": "keys.txt",
+     "dir": "wiiu",
+     "opt": true,
+     "for": "Wii U (.wud, .wux)"
+    }
+   ],
+   "cores": [
+    {
+     "id": "wiiu",
+     "kind": "wiiu",
+     "so": "libCemuAndroid.so",
+     "name": "Fractal",
+     "lic": "MPL-2.0",
+     "url": "github.com/dfdx047/Fractal",
+     "ver": "0.3-beta",
+     "api": "vk",
+     "needsVk": true,
+     "land": true
+    }
+   ]
+  },
+  {
+   "id": "md",
+   "name": "Mega Drive / Genesis",
+   "short": "MD",
+   "maker": "Sega",
+   "year": 1988,
+   "sign": "#3d8bff",
+   "ext": [
+    "md",
+    "gen",
+    "smd",
+    "68k",
+    "sms",
+    "gg"
+   ],
+   "dirs": [
+    "megadrive",
+    "mega drive",
+    "genesis",
+    "md",
+    "segacd",
+    "mega cd",
+    "mastersystem",
+    "master system",
+    "gamegear",
+    "game gear",
+    "sega cd",
+    "sega genesis",
+    "sega mega drive"
+   ],
+   "disc": [
+    "cue",
+    "chd",
+    "iso",
+    "m3u"
+   ],
+   "pad": "md",
+   "bios": [
+    {
+     "f": "bios_CD_U.bin",
+     "opt": true,
+     "for": "Sega CD (USA)"
+    },
+    {
+     "f": "bios_CD_E.bin",
+     "opt": true,
+     "for": "Mega CD (EUR)"
+    },
+    {
+     "f": "bios_CD_J.bin",
+     "opt": true,
+     "for": "Mega CD (JPN)"
+    }
+   ],
+   "cores": [
+    {
+     "id": "md",
+     "name": "Genesis Plus GX",
+     "lic": "Genesis Plus GX non-commercial",
+     "url": "github.com/libretro/Genesis-Plus-GX"
+    }
+   ]
+  },
+  {
+   "id": "saturn",
+   "name": "Sega Saturn",
+   "short": "Saturn",
+   "maker": "Sega",
+   "year": 1994,
+   "sign": "#ffb454",
+   "ext": [],
+   "dirs": [
+    "saturn",
+    "sega saturn"
+   ],
+   "disc": [
+    "cue",
+    "chd",
+    "iso",
+    "mds",
+    "ccd"
+   ],
+   "pad": "saturn",
+   "bios": [
+    {
+     "f": "sega_101.bin",
+     "for": "JPN",
+     "need": "saturn"
+    },
+    {
+     "f": "mpr-17933.bin",
+     "for": "USA / EUR",
+     "need": "saturn"
+    }
+   ],
+   "cores": [
+    {
+     "id": "saturn",
+     "name": "Beetle Saturn",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/beetle-saturn-libretro",
+     "lang": {
+      "key": "beetle_saturn_autortc_lang",
+      "es": "spanish",
+      "it": "italian",
+      "ja": "japanese"
+     },
+     "biosAny":["sega_101.bin","mpr-17933.bin"],"biosRegion":{"jp":"sega_101.bin","west":"mpr-17933.bin"},
+     "fixed": {
+      "beetle_saturn_sh2_jit": "enabled",
+      "beetle_saturn_jit_scsp": "enabled",
+      "beetle_saturn_jit_scu": "enabled"
+     }
+    },
+    {
+     "id": "saturnfast",
+     "name": "YabaSanshiro",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/yabause",
+     "lang": {
+      "key": "yabasanshiro_system_language",
+      "es": "spanish",
+      "it": "italian",
+      "ja": "japanese"
+     },
+     "light": true,
+     "api": "gl",
+     "biosAny": [
+      "sega_101.bin",
+      "mpr-17933.bin"
+     ],
+     "levels": [
+      {
+       "yabasanshiro_resolution_mode": "original"
+      },
+      {
+       "yabasanshiro_resolution_mode": "original"
+      },
+      {
+       "yabasanshiro_resolution_mode": "2x"
+      },
+      {
+       "yabasanshiro_resolution_mode": "4x"
+      },
+      {
+       "yabasanshiro_resolution_mode": "4x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dc",
+   "name": "Dreamcast",
+   "short": "DC",
+   "maker": "Sega",
+   "year": 1998,
+   "sign": "#ff8a3d",
+   "ext": [
+    "gdi",
+    "cdi"
+   ],
+   "dirs": [
+    "dreamcast",
+    "dc"
+   ],
+   "disc": [
+    "chd",
+    "cue",
+    "m3u"
+   ],
+   "pad": "dc",
+   "bios": [
+    {
+     "f": "dc_boot.bin",
+     "dir": "dc",
+     "opt": true,
+     "for": "Dreamcast"
+    },
+    {
+     "f": "dc_flash.bin",
+     "dir": "dc",
+     "opt": true,
+     "for": "Dreamcast"
+    }
+   ],
+   "cores": [
+    {
+     "id": "dc",
+     "name": "Flycast",
+     "lic": "GPL-2.0",
+     "url": "github.com/flyinghead/flycast",
+     "lang": {
+      "key": "reicast_language",
+      "es": "Spanish",
+      "it": "Italian",
+      "ja": "Japanese"
+     },
+     "api": "vk",
+     "live": true,
+     "hle": {
+      "without": [
+       "dc_boot.bin"
+      ],
+      "set": {
+       "reicast_hle_bios": "enabled"
+      }
+     },
+     "fixed": {
+      "reicast_threaded_rendering": "enabled"
+     },
+     "levels": [
+      {
+       "reicast_internal_resolution": "640x480",
+       "reicast_auto_skip_frame": "some",
+       "reicast_alpha_sorting": "per-strip (fast, least accurate)"
+      },
+      {
+       "reicast_internal_resolution": "960x720",
+       "reicast_auto_skip_frame": "disabled",
+       "reicast_alpha_sorting": "per-triangle (normal)"
+      },
+      {
+       "reicast_internal_resolution": "1280x960",
+       "reicast_auto_skip_frame": "disabled",
+       "reicast_alpha_sorting": "per-triangle (normal)"
+      },
+      {
+       "reicast_internal_resolution": "1920x1440",
+       "reicast_auto_skip_frame": "disabled",
+       "reicast_alpha_sorting": "per-triangle (normal)"
+      },
+      {
+       "reicast_internal_resolution": "2560x1920",
+       "reicast_auto_skip_frame": "disabled",
+       "reicast_alpha_sorting": "per-triangle (normal)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "psx",
+   "name": "PlayStation",
+   "short": "PS1",
+   "maker": "Sony",
+   "year": 1994,
+   "sign": "#c9d6df",
+   "ext": [
+    "pbp",
+    "psexe"
+   ],
+   "dirs": [
+    "psx",
+    "ps1",
+    "psone",
+    "playstation",
+    "playstation 1",
+    "ps one",
+    "playstation one"
+   ],
+   "disc": [
+    "cue",
+    "chd",
+    "m3u",
+    "iso",
+    "img",
+    "toc",
+    "ccd"
+   ],
+   "pad": "psx",
+   "bios": [
+    {
+     "f": "scph5501.bin",
+     "opt": true,
+     "for": "USA"
+    },
+    {
+     "f": "scph5500.bin",
+     "opt": true,
+     "for": "JPN"
+    },
+    {
+     "f": "scph5502.bin",
+     "opt": true,
+     "for": "EUR"
+    },
+    {
+     "f": "scph1001.bin",
+     "opt": true,
+     "for": "USA"
+    }
+   ],
+   "cores": [
+    {
+     "id": "psxhd",
+     "devices": {
+      "0": 261,
+      "1": 261
+     },
+     "name": "SwanStation",
+     "lic": "GPL-3.0",
+     "url": "github.com/libretro/swanstation",
+     "biosAny": [
+      "scph5501.bin",
+      "scph5500.bin",
+      "scph5502.bin",
+      "scph1001.bin"
+     ],
+     "minTier": 1,
+     "api": "vk",
+     "live": true,
+     "apiOpt": {
+      "key": "swanstation_GPU_Renderer",
+      "vk": "Vulkan",
+      "gl": "OpenGL"
+     },
+     "levels": [
+      {
+       "swanstation_GPU_ResolutionScale": "1"
+      },
+      {
+       "swanstation_GPU_ResolutionScale": "2",
+       "swanstation_GPU_TrueColor": "true"
+      },
+      {
+       "swanstation_GPU_ResolutionScale": "3",
+       "swanstation_GPU_TrueColor": "true",
+       "swanstation_GPU_PGXPEnable": "true"
+      },
+      {
+       "swanstation_GPU_ResolutionScale": "5",
+       "swanstation_GPU_TrueColor": "true",
+       "swanstation_GPU_PGXPEnable": "true"
+      },
+      {
+       "swanstation_GPU_ResolutionScale": "8",
+       "swanstation_GPU_TrueColor": "true",
+       "swanstation_GPU_PGXPEnable": "true"
+      }
+     ]
+    },
+    {
+     "id": "psx",
+     "devices": {
+      "0": 517,
+      "1": 517
+     },
+     "name": "PCSX ReARMed",
+     "lic": "GPL-2.0",
+     "url": "github.com/libretro/pcsx_rearmed",
+     "light": true,
+     "live": true,
+     "fixed": {
+      "pcsx_rearmed_drc": "enabled",
+      "pcsx_rearmed_bios": "auto"
+     },
+     "levels": [
+      {
+       "pcsx_rearmed_neon_enhancement_enable": "disabled"
+      },
+      {
+       "pcsx_rearmed_neon_enhancement_enable": "enabled"
+      },
+      {
+       "pcsx_rearmed_neon_enhancement_enable": "enabled"
+      },
+      {
+       "pcsx_rearmed_neon_enhancement_enable": "enabled"
+      },
+      {
+       "pcsx_rearmed_neon_enhancement_enable": "enabled"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ps2",
+   "name": "PlayStation 2",
+   "short": "PS2",
+   "maker": "Sony",
+   "year": 2000,
+   "sign": "#5b8cff",
+   "ext": [
+    "cso",
+    "zso"
+   ],
+   "dirs": [
+    "ps2",
+    "playstation 2",
+    "playstation2",
+    "play 2"
+   ],
+   "disc": [
+    "iso",
+    "chd",
+    "bin"
+   ],
+   "minTier": 2,
+   "pad": "psx",
+   "note": "ps2",
+   "bios": [
+    {
+     "f": "ps2-bios.bin",
+     "dir": "ps2",
+     "for": "PlayStation 2",
+     "label": "ps2_bios"
+    }
+   ],
+   "cores": [
+    {
+     "id": "ps2",
+     "kind": "ps2",
+     "so": "libemucore.so",
+     "name": "ARMSX2",
+     "lic": "GPL-3.0",
+     "url": "github.com/ARMSX2/ARMSX2",
+     "ver": "3.1",
+     "api": "vk",
+     "live": true,
+     "bios": [
+      "ps2-bios.bin"
+     ],
+     "levels": [
+      {
+       "upscale": "0.75"
+      },
+      {
+       "upscale": "1"
+      },
+      {
+       "upscale": "1.5"
+      },
+      {
+       "upscale": "2"
+      },
+      {
+       "upscale": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ps3",
+   "name": "PlayStation 3",
+   "short": "PS3",
+   "maker": "Sony",
+   "year": 2006,
+   "sign": "#d5dbe0",
+   "ext": [
+    "pkg"
+   ],
+   "dirs": [
+    "ps3",
+    "playstation 3",
+    "playstation3"
+   ],
+   "disc": [
+    "iso"
+   ],
+   "minTier": 4,
+   "pad": "psx",
+   "note": "ps3",
+   "bios": [
+    {
+     "f": "PS3UPDAT.PUP",
+     "for": "PlayStation 3",
+     "label": "ps3_fw"
+    }
+   ],
+   "cores": [
+    {
+     "id": "ps3",
+     "kind": "ps3",
+     "so": "libarmsx3-core.so",
+     "name": "ARMSX3",
+     "lic": "GPL-2.0",
+     "url": "github.com/ARMSX2/ARMSX3",
+     "ver": "1.10.2",
+     "api": "vk",
+     "needsVk": true,
+     "v82": true,
+     "land": true,
+     "steady": true,
+     "bios": [
+      "PS3UPDAT.PUP"
+     ],
+     "levels": [
+      {
+       "scale": "50"
+      },
+      {
+       "scale": "75"
+      },
+      {
+       "scale": "100"
+      },
+      {
+       "scale": "100"
+      },
+      {
+       "scale": "150"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "xbox",
+   "name": "Xbox",
+   "short": "Xbox",
+   "maker": "Microsoft",
+   "year": 2001,
+   "sign": "#7dff5a",
+   "ext": [
+    "xiso"
+   ],
+   "dirs": [
+    "xbox",
+    "xbox original",
+    "ogxbox"
+   ],
+   "disc": [
+    "iso"
+   ],
+   "minTier": 2,
+   "pad": "xbox",
+   "note": "xbox",
+   "cores": [
+    {
+     "id": "xbox",
+     "kind": "xbox",
+     "so": "libhakuxcore.so",
+     "name": "hakuX",
+     "lic": "GPL-3.0-or-later",
+     "url": "github.com/rfandango/hakuX",
+     "ver": "1.3.0",
+     "api": "vk",
+     "needsVk": true,
+     "land": true,
+     "steady": true,
+     "levels": [
+      {
+       "scale": "1"
+      },
+      {
+       "scale": "1"
+      },
+      {
+       "scale": "1"
+      },
+      {
+       "scale": "2"
+      },
+      {
+       "scale": "3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "switch",
+   "name": "Nintendo Switch",
+   "short": "Switch",
+   "maker": "Nintendo",
+   "year": 2017,
+   "sign": "#ff3355",
+   "ext": [
+    "nsp",
+    "xci",
+    "nro"
+   ],
+   "dirs": [
+    "switch",
+    "nintendo switch"
+   ],
+   "disc": [],
+   "minTier": 3,
+   "app": {
+    "name": "Eden",
+    "lic": "GPL-3.0",
+    "base": "Eden",
+    "site": "https://eden-emu.dev",
+    "pkgs": [
+     "app.neonboxx",
+     "dev.eden.eden_emulator",
+     "dev.legacy.eden_emulator"
+    ],
+    "needs": "switch_keys"
+   }
+  }
+ ],
+ "apps": [
+  {
+   "id": "moonlight",
+   "name": "Moonlight",
+   "pkg": "com.limelight",
+   "url": "https://moonlight-stream.org",
+   "kind": "stream"
+  },
+  {
+   "id": "steamlink",
+   "name": "Steam Link",
+   "pkg": "com.valvesoftware.steamlink",
+   "url": "https://play.google.com/store/apps/details?id=com.valvesoftware.steamlink",
+   "kind": "stream"
+  },
+  {
+   "id": "geforcenow",
+   "name": "GeForce NOW",
+   "pkg": "com.nvidia.geforcenow",
+   "url": "https://play.google.com/store/apps/details?id=com.nvidia.geforcenow",
+   "kind": "cloud"
+  }
+ ]
+}

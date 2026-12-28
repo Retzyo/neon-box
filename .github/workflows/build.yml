@@ -1,0 +1,41 @@
+name: Build
+on:
+  workflow_dispatch:
+  push: { tags: ['v*'] }
+permissions: { contents: read }
+jobs:
+  engines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { core: [nes, snes, gba, md, psx, psxhd, saturn, saturnfast, nds, n64, dc, n3ds] }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build nasm
+      - run: scripts/get-sources.sh "$RUNNER_TEMP/src"
+      - run: |
+          sdkmanager "ndk;29.0.14206865" >/dev/null
+          NDK=$ANDROID_HOME/ndk/29.0.14206865 SRC=$RUNNER_TEMP/src OUT=$PWD/out scripts/build-cores.sh ${{ matrix.core }}
+          test -f out/libcore_${{ matrix.core }}.so || { tail -50 /tmp/${{ matrix.core }}.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with: { name: "core-${{ matrix.core }}", path: out/ }
+  app:
+    needs: engines
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: libs, pattern: core-*, merge-multiple: true }
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          sdkmanager "ndk;29.0.14206865" "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          read -r _ url rev < <(grep ^adrenotools scripts/sources.lock)
+          git clone -q "$url" "$RUNNER_TEMP/adrenotools" && git -C "$RUNNER_TEMP/adrenotools" checkout -q "$rev" && git -C "$RUNNER_TEMP/adrenotools" submodule update --init --recursive
+          export NDK=$ANDROID_HOME/ndk/29.0.14206865 ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar LIBS=$PWD/libs ADRENOTOOLS_DIR=$RUNNER_TEMP/adrenotools PATH=$ANDROID_HOME/build-tools/35.0.0:$PATH
+          mkdir t && javac -d t app/java/com/retsyo/neonbox/{Util,AutoTune,BiosRule,Lang,Phone,Pads,Scan,SwitchFiles,Bios,Backup,PadState,SwitchRecipe,SwitchEngine,Report,PsTune}.java tests/{Logic,Shelf,Tuner}Test.java && java -cp t com.retsyo.neonbox.LogicTest "$RUNNER_TEMP/d" && java -cp t com.retsyo.neonbox.ShelfTest "$RUNNER_TEMP/s" && java -cp t com.retsyo.neonbox.TunerTest
+          python3 tests/check_catalog.py
+          python3 scripts/get-engines.py "$RUNNER_TEMP/engines"; export ENGINES=$RUNNER_TEMP/engines
+          scripts/build-apk.sh NeonBox-unsigned-key.apk && python3 tests/check_apk.py NeonBox-unsigned-key.apk $NDK
+      - uses: actions/upload-artifact@v4
+        with: { name: NeonBox-test-build, path: NeonBox-unsigned-key.apk }

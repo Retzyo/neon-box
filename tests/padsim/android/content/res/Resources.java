@@ -1,0 +1,1 @@
+package android.content.res; public class Resources{ public static float density=2.625f; public android.util.DisplayMetrics getDisplayMetrics(){android.util.DisplayMetrics d=new android.util.DisplayMetrics();d.density=density;return d;} }

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same choice as backup.xml, in the form Android 12 and up reads. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="settings.json"/>
+        <include domain="file" path="library.json"/>
+        <include domain="file" path="recent.json"/>
+        <include domain="file" path="games.json"/>
+        <include domain="file" path="opts.json"/>
+        <include domain="file" path="touch.json"/>
+        <include domain="file" path="switchgames.json"/>
+        <include domain="external" path="saves/"/>
+        <exclude domain="external" path="saves/Azahar/shaders/"/>
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="settings.json"/>
+        <include domain="file" path="library.json"/>
+        <include domain="file" path="recent.json"/>
+        <include domain="file" path="games.json"/>
+        <include domain="file" path="opts.json"/>
+        <include domain="file" path="touch.json"/>
+        <include domain="file" path="switchgames.json"/>
+        <include domain="external" path="saves/"/>
+        <exclude domain="external" path="saves/Azahar/shaders/"/>
+        <include domain="external" path="system/"/>
+        <include domain="external" path="states/"/>
+        <include domain="external" path="ps2/memcards/"/>
+        <include domain="external" path="ps3/config/dev_hdd0/home/"/>
+        <include domain="file" path="xbox/hdd/"/>
+        <include domain="external" path="wiiu/mlc01/usr/save/"/>
+        <include domain="external" path="switch/keys/"/>
+        <include domain="external" path="switch/nand/"/>
+    </device-transfer>
+</data-extraction-rules>

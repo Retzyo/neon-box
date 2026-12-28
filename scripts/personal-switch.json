@@ -1,0 +1,80 @@
+{
+ "switch": {
+  "drop": [
+   "app"
+  ],
+  "set": {
+   "name": "Nintendo Switch",
+   "pad": "switch",
+   "touch": true,
+   "ext": [
+    "nsp",
+    "xci",
+    "nro"
+   ],
+   "note": "switch",
+   "bios": [
+    {
+     "f": "prod.keys",
+     "dir": "switch",
+     "for": "Nintendo Switch"
+    },
+    {
+     "f": "firmware",
+     "dir": "switch",
+     "opt": true,
+     "for": "Nintendo Switch",
+     "label": "switch_fw_label"
+    },
+    {
+     "f": "title.keys",
+     "dir": "switch",
+     "opt": true,
+     "for": "Nintendo Switch"
+    }
+   ],
+   "cores": [
+    {
+     "id": "switch",
+     "kind": "switch",
+     "so": "libyuzu-android.so",
+     "name": "Lemon + Eden + Hokkaido",
+     "lic": "GPL-3.0",
+     "url": "https://github.com/Ghael-V/Lemon-Project",
+     "also": [
+      "Eden",
+      "GPL-3.0",
+      "https://eden-emu.dev"
+     ],
+     "api": "vk",
+     "needsVk": true,
+     "land": true,
+     "steady": true,
+     "learns": true,
+     "lines": 1080,
+     "driver": "own",
+     "bios": [
+      "prod.keys"
+     ],
+     "levels": [
+      {
+       "res": "1"
+      },
+      {
+       "res": "2"
+      },
+      {
+       "res": "3"
+      },
+      {
+       "res": "3"
+      },
+      {
+       "res": "4"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

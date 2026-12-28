@@ -1,0 +1,327 @@
+BCAS01594	Video@@Relaxed ZCULL Sync=true
+BCAS20052	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+BCAS20270	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+BCAS25003	Core@@SPU XFloat Accuracy=Relaxed
+BCAS25005	Core@@SPU Block Size=Mega	Core@@Stub PPU Traps=20
+BCAS25009	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCAS25014	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCAS25016	Core@@Stub PPU Traps=1
+BCES00052	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler	Video@@Vulkan@@Early Submit Draw Threshold=1024	Video@@Vulkan@@Fence Poll Completion Markers=true	Video@@Vulkan@@Vertex Fetch Specialization=true
+BCES00301	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+BCES00510	Core@@SPU XFloat Accuracy=Relaxed
+BCES00569	Core@@Accurate SPU Reservations=false
+BCES00791	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BCES00799	Core@@SPU XFloat Accuracy=Relaxed
+BCES00800	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BCES01007	Core@@Preferred SPU Threads=0	Video@@Write Color Buffers=true
+BCES01175	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCES01176	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCES01584	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+BCES01585	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+BCES01594	Video@@Relaxed ZCULL Sync=true
+BCES01626	Video@@Relaxed ZCULL Sync=true
+BCES01670	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCES01692	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCES01741	Core@@Stub PPU Traps=1
+BCES01742	Core@@Stub PPU Traps=1
+BCES01908	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+BCES01949	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+BCJS30001	Core@@Accurate SPU Reservations=false
+BCJS30014	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler	Video@@Vulkan@@Early Submit Draw Threshold=1024	Video@@Vulkan@@Fence Poll Completion Markers=true	Video@@Vulkan@@Vertex Fetch Specialization=true
+BCJS37001	Core@@SPU XFloat Accuracy=Relaxed
+BCJS37004	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCJS37008	Core@@Stub PPU Traps=1
+BCJS37010	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+BCKS15003	Core@@SPU XFloat Accuracy=Relaxed
+BCUS98111	Core@@SPU XFloat Accuracy=Relaxed
+BCUS98114	Core@@Accurate SPU Reservations=false
+BCUS98127	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler	Video@@Vulkan@@Early Submit Draw Threshold=1024	Video@@Vulkan@@Fence Poll Completion Markers=true	Video@@Vulkan@@Vertex Fetch Specialization=true
+BCUS98174	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+BCUS98229	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BCUS98232	Core@@Stub PPU Traps=1
+BCUS98233	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCUS98234	Core@@Preferred SPU Threads=0	Video@@Write Color Buffers=true
+BCUS98380	Video@@Relaxed ZCULL Sync=true
+BCUS99086	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+BCUS99245	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+BLAS50022	Core@@Accurate SPU Reservations=false
+BLAS50070	Core@@Accurate SPU Reservations=false
+BLAS50071	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50082	Core@@SPU Block Size=Giga	Video@@Frame limit=30
+BLAS50145	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50147	Core@@Accurate SPU Reservations=false
+BLAS50229	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50295	Core@@Accurate SPU Reservations=false
+BLAS50313	Core@@Accurate SPU Reservations=false
+BLAS50339	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50370	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50445	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLAS50469	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLAS50503	Core@@Accurate SPU Reservations=false
+BLAS50514	Core@@Accurate SPU Reservations=false
+BLAS50637	Core@@Accurate SPU Reservations=false
+BLAS50653	Video@@Frame limit=PS3 Native
+BLAS50687	Video@@Frame limit=PS3 Native
+BLAS50723	Core@@Accurate SPU DMA=true
+BLAS50742	Core@@Accurate SPU Reservations=false
+BLAS50808	Core@@Accurate SPU Reservations=false
+BLAS50825	Core@@Accurate SPU Reservations=false
+BLAS57003	Core@@Accurate SPU Reservations=false
+BLAS57004	Core@@Accurate SPU Reservations=false
+BLED00339	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLED00702	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLED01075	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLED01438	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES00119	Core@@Accurate SPU Reservations=false
+BLES00302	Core@@Accurate SPU Reservations=false
+BLES00314	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES00315	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES00371	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES00397	Core@@Pause Game During SPU Compilation=true	Core@@SPU MMIO Delay=300	Core@@SPU MMIO Delay Enabled=true	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES00425	Core@@SPU Block Size=Giga	Video@@Frame limit=30
+BLES00567	Core@@Accurate SPU Reservations=false
+BLES00615	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES00637	Core@@Accurate SPU Reservations=false
+BLES00760	Core@@Accurate SPU Reservations=false
+BLES00783	Core@@SPU Block Size=Mega	Core@@Stub PPU Traps=20
+BLES00875	Core@@PPU Event Wake-Up Delay=35
+BLES00952	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES00984	Core@@Accurate SPU Reservations=false
+BLES01039	Core@@Accurate SPU Reservations=false
+BLES01059	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES01162	Core@@Accurate SPU Reservations=false
+BLES01236	Core@@MFC Commands Shuffling Limit=1
+BLES01329	Core@@Accurate SPU Reservations=false
+BLES01330	Core@@Accurate SPU Reservations=false
+BLES01357	Core@@Accurate SPU Reservations=false
+BLES01382	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLES01395	Core@@SPU Cache=false
+BLES01437	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES01481	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES01603	Core@@Accurate SPU Reservations=false
+BLES01613	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES01676	Core@@Accurate SPU Reservations=false
+BLES01677	Core@@Accurate SPU Reservations=false
+BLES01691	Core@@Accurate SPU Reservations=false
+BLES01750	Core@@Accurate SPU DMA=true
+BLES01764	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES01853	Core@@Accurate SPU Reservations=false
+BLES01864	Video@@Frame limit=PS3 Native
+BLES01876	Core@@Accurate SPU Reservations=false
+BLES01877	Core@@Accurate SPU Reservations=false
+BLES01885	Core@@Accurate SPU Reservations=false
+BLES01886	Core@@Accurate SPU Reservations=false
+BLES01951	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES02014	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLES02029	Core@@Accurate SPU DMA=true
+BLES02037	Core@@Accurate SPU Reservations=false
+BLES02048	Core@@Accurate SPU Reservations=false
+BLES02049	Core@@Accurate SPU Reservations=false
+BLES02136	Video@@Shader Precision=High
+BLES02153	Core@@Accurate SPU Reservations=false
+BLES02161	Core@@Accurate SPU Reservations=false
+BLES02233	Core@@Accurate SPU Reservations=false
+BLES02250	Core@@Accurate SPU Reservations=false
+BLES02258	Core@@Accurate SPU Reservations=false
+BLJM60045	Core@@Accurate SPU Reservations=false
+BLJM60096	Core@@Accurate SPU Reservations=false
+BLJM60103	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM60135	Core@@Accurate SPU Reservations=false
+BLJM60171	Core@@Accurate SPU Reservations=false
+BLJM60175	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM60180	Core@@PPU Event Wake-Up Delay=35
+BLJM60200	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJM60260	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM60261	Core@@Accurate SPU Reservations=false
+BLJM60267	Core@@Accurate SPU Reservations=false
+BLJM60274	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM60296	Core@@Accurate SPU Reservations=false
+BLJM60437	Core@@Accurate SPU Reservations=false
+BLJM60440	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJM60445	Core@@Accurate SPU Reservations=false
+BLJM60472	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM60514	Core@@Accurate SPU Reservations=false
+BLJM60552	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJM60554	Audio@@Desired Audio Buffer Duration=10	Core@@Accurate SPU DMA=true
+BLJM60996	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM61011	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLJM61058	Core@@Accurate SPU Reservations=false
+BLJM61069	Core@@Accurate SPU Reservations=false
+BLJM61079	Core@@Accurate SPU DMA=true
+BLJM61087	Core@@Accurate SPU Reservations=false
+BLJM61132	Core@@Accurate SPU Reservations=false
+BLJM61202	Core@@Accurate SPU Reservations=false
+BLJM61213	Core@@Accurate SPU Reservations=false
+BLJM61281	Core@@Accurate SPU Reservations=false
+BLJM61285	Core@@Accurate SPU Reservations=false
+BLJM61306	Core@@Accurate SPU Reservations=false
+BLJM61340	Core@@Accurate SPU Reservations=false
+BLJM61348	Core@@Accurate SPU Reservations=false
+BLJM67005	Core@@SPU Block Size=Mega	Core@@Stub PPU Traps=20
+BLJS10043	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJS10084	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJS10156	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJS10200	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLJS10257	Video@@Shader Precision=High
+BLJS10267	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLKS20033	Core@@Accurate SPU Reservations=false
+BLKS20083	Core@@Accurate SPU Reservations=false
+BLKS20101	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLKS20153	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLUD80019	Core@@PPU Event Wake-Up Delay=35
+BLUS30060	Core@@Accurate SPU Reservations=false
+BLUS30127	Core@@SPU XFloat Accuracy=Accurate
+BLUS30173	Core@@Accurate SPU Reservations=false
+BLUS30176	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLUS30200	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30203	Core@@Pause Game During SPU Compilation=true	Core@@SPU MMIO Delay=300	Core@@SPU MMIO Delay Enabled=true	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30218	Core@@Accurate SPU Reservations=false
+BLUS30244	Core@@SPU Block Size=Giga	Video@@Frame limit=30
+BLUS30295	Core@@Pause Game During SPU Compilation=false
+BLUS30345	Core@@Accurate SPU Reservations=false
+BLUS30385	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLUS30393	Core@@Accurate SPU Reservations=false
+BLUS30416	Core@@SPU Block Size=Mega	Core@@Stub PPU Traps=20
+BLUS30464	Core@@Accurate SPU Reservations=false
+BLUS30490	Core@@PPU Event Wake-Up Delay=35
+BLUS30495	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30568	Core@@Accurate SPU Reservations=false
+BLUS30608	Core@@Accurate SPU Reservations=false
+BLUS30612	Core@@MFC Commands Shuffling Limit=1
+BLUS30630	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLUS30682	Core@@SPU XFloat Accuracy=Accurate
+BLUS30696	Core@@Accurate SPU Reservations=false
+BLUS30778	Core@@Accurate SPU Reservations=false
+BLUS30791	Core@@Accurate SPU Reservations=false
+BLUS30792	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30809	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+BLUS30826	Core@@RSX FIFO Fetch Accuracy=Ordered & Atomic	Video@@Disable FIFO Reordering=true	Video@@Driver Wake-Up Delay=20
+BLUS30833	Core@@SPU Cache=false
+BLUS30837	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30849	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS30903	Video@@Frame limit=PS3 Native
+BLUS30969	Core@@Accurate SPU Reservations=false
+BLUS30973	Core@@Accurate SPU Reservations=false
+BLUS30998	Core@@Accurate SPU Reservations=false
+BLUS31003	Core@@Accurate SPU Reservations=false
+BLUS31045	Audio@@Desired Audio Buffer Duration=10	Core@@Accurate SPU DMA=true
+BLUS31050	Core@@Accurate SPU Reservations=false
+BLUS31060	Core@@Accurate SPU Reservations=false
+BLUS31066	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS31172	Video@@Frame limit=PS3 Native
+BLUS31179	Core@@Accurate SPU Reservations=false
+BLUS31189	Core@@Accurate SPU Reservations=false
+BLUS31190	Core@@Accurate SPU Reservations=false
+BLUS31202	Core@@Accurate SPU Reservations=false
+BLUS31323	Core@@Accurate SPU Reservations=false
+BLUS31350	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS31421	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+BLUS31431	Core@@Accurate SPU DMA=true
+BLUS31436	Core@@Accurate SPU Reservations=false
+BLUS31443	Core@@Accurate SPU Reservations=false
+BLUS31457	Core@@Accurate SPU Reservations=false
+BLUS31485	Core@@Accurate SPU Reservations=false
+BLUS31519	Video@@Shader Precision=High
+BLUS31540	Core@@Accurate SPU Reservations=false
+BLUS31543	Core@@Accurate SPU Reservations=false
+BLUS31553	Core@@Accurate SPU Reservations=false
+BLUS31593	Core@@Accurate SPU Reservations=false
+BLUS31610	Core@@Accurate SPU Reservations=false
+BLUS31611	Core@@Accurate SPU Reservations=false
+BLUS31617	Core@@Accurate SPU Reservations=false
+MRTC00003	Core@@SPU Block Size=Mega	Core@@Stub PPU Traps=20
+NPEA00088	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPEA00106	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPEA00255	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEA00256	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEA00378	Video@@Relaxed ZCULL Sync=true
+NPEA00422	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+NPEA00435	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+NPEA00445	Core@@Stub PPU Traps=1
+NPEA00452	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler	Video@@Vulkan@@Early Submit Draw Threshold=1024	Video@@Vulkan@@Fence Poll Completion Markers=true	Video@@Vulkan@@Vertex Fetch Specialization=true
+NPEA00457	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPEB00630	Video@@Disable Vertex Cache=true	Video@@Frame limit=PS3 Native	Video@@Resolution=1280x720
+NPEB00688	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+NPEB00730	Core@@Accurate SPU Reservations=false
+NPEB00813	Core@@MFC Commands Shuffling Limit=1
+NPEB00961	Core@@Accurate SPU Reservations=false
+NPEB01029	Core@@Accurate SPU Reservations=false
+NPEB01030	Core@@Accurate SPU Reservations=false
+NPEB01032	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEB01054	Core@@SPU Block Size=Mega
+NPEB01121	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEB01228	Core@@Accurate SPU DMA=true
+NPEB01340	Core@@Accurate SPU Reservations=false
+NPEB01347	Core@@SPU Block Size=Giga	Video@@Frame limit=30
+NPEB01384	Core@@Accurate SPU Reservations=false
+NPEB01820	Core@@Accurate SPU Reservations=false
+NPEB01986	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEB02013	Core@@Accurate SPU DMA=true
+NPEB02030	Core@@Accurate SPU Reservations=false
+NPEB02045	Core@@Accurate SPU Reservations=false
+NPEB02046	Core@@Accurate SPU Reservations=false
+NPEB02237	Core@@Accurate SPU Reservations=false
+NPEB02258	Core@@Accurate SPU Reservations=false
+NPEB02408	Core@@Accurate SPU Reservations=false
+NPEB02461	Core@@Accurate SPU Reservations=false
+NPEB90337	Core@@MFC Commands Shuffling Limit=1
+NPEB90343	Core@@MFC Commands Shuffling Limit=1
+NPEB90434	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPEL00095	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+NPHA80104	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPHA80105	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPHA80243	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+NPHA80258	Core@@Stub PPU Traps=1
+NPHB00369	Core@@MFC Commands Shuffling Limit=1
+NPHB00446	Core@@MFC Commands Shuffling Limit=1
+NPHB00706	Core@@Accurate SPU DMA=true
+NPJA00033	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPJA00061	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPJA00062	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPJA00066	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPJA00089	Video@@Relaxed ZCULL Sync=true
+NPJA00096	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+NPJB00240	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPJB00428	Core@@Accurate SPU Reservations=false
+NPJB00435	Core@@Accurate SPU DMA=true
+NPJB00638	Core@@Accurate SPU Reservations=false
+NPJB90705	Core@@Accurate SPU DMA=true
+NPUA70080	Core@@SPU XFloat Accuracy=Relaxed
+NPUA80145	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPUA80490	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPUA80491	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPUA80642	Video@@Relaxed ZCULL Sync=true
+NPUA80858	Core@@Accurate RSX reservation access=true	Core@@Stub PPU Traps=1	Video@@Accurate ZCULL stats=true	Video@@Handle RSX Memory Tiling=true	Video@@Read Color Buffers=true	Video@@Relaxed ZCULL Sync=false	Video@@Write Color Buffers=true	Video@@Write Depth Buffer=true
+NPUA80908	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler
+NPUA80918	Core@@Stub PPU Traps=1
+NPUA80930	Core@@PPU Decoder=Recompiler (LLVM)
+NPUA80960	Core@@Pause Game During SPU Compilation=false	Core@@SPU Cache=true	Core@@Stub PPU Traps=1
+NPUA80965	Core@@SPU GETLLAR Busy Waiting Percentage=0	Core@@Thread Scheduler Mode=RPCS3 Scheduler	Video@@Vulkan@@Early Submit Draw Threshold=1024	Video@@Vulkan@@Fence Poll Completion Markers=true	Video@@Vulkan@@Vertex Fetch Specialization=true
+NPUB30493	Video@@Disable Vertex Cache=true	Video@@Frame limit=PS3 Native	Video@@Resolution=1280x720
+NPUB30570	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6
+NPUB30595	Core@@Accurate SPU Reservations=false
+NPUB30702	Core@@SPU XFloat Accuracy=Accurate
+NPUB30731	Core@@Accurate SPU Reservations=false
+NPUB30761	Core@@Accurate SPU Reservations=false
+NPUB30792	Core@@Accurate SPU Reservations=false
+NPUB30807	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPUB30828	Core@@SPU Block Size=Mega
+NPUB30835	Core@@Accurate SPU Reservations=false
+NPUB30892	Core@@Accurate SPU Reservations=false	Core@@Preferred SPU Threads=6	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+NPUB31204	Core@@SPU Block Size=Giga	Video@@Frame limit=30
+NPUB31207	Core@@Accurate SPU Reservations=false
+NPUB31223	Core@@Accurate SPU Reservations=false
+NPUB31328	Core@@Accurate SPU Reservations=false
+NPUB31488	Core@@Accurate SPU DMA=true
+NPUB31501	Core@@Accurate SPU Reservations=false
+NPUB31509	Core@@RSX FIFO Fetch Accuracy=Ordered & Atomic	Video@@Disable FIFO Reordering=true	Video@@Driver Wake-Up Delay=20
+NPUB31517	Core@@Accurate SPU Reservations=false
+NPUB31534	Core@@Accurate SPU Reservations=false
+NPUB31590	Core@@PPU Decoder=Recompiler (LLVM)
+NPUB90567	Core@@MFC Commands Shuffling Limit=1
+NPUB90604	Core@@MFC Commands Shuffling Limit=1
+NPUB90789	Video@@Vulkan@@VRAM allocation limit (MB)=3072
+SMGP00001	Video@@Write Depth Buffer=true
+SMSPS3001	Video@@MSAA=Auto
+XCES00001	Video@@Relaxed ZCULL Sync=true
+XCUS00001	Video@@Relaxed ZCULL Sync=true

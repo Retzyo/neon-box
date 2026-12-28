@@ -1,0 +1,71 @@
+diff -ru a/src/android/app/src/main/jni/CMakeLists.txt b/src/android/app/src/main/jni/CMakeLists.txt
+--- a/src/android/app/src/main/jni/CMakeLists.txt
++++ b/src/android/app/src/main/jni/CMakeLists.txt
+@@ -17,7 +17,6 @@
+     android_config.cpp
+     android_config.h
+     native_input.cpp
+-    online_room.cpp
+     native_post_processing.cpp
+ )
+ 
+diff -ru a/src/android/app/src/main/jni/native.cpp b/src/android/app/src/main/jni/native.cpp
+--- a/src/android/app/src/main/jni/native.cpp
++++ b/src/android/app/src/main/jni/native.cpp
+@@ -3062,6 +3062,16 @@
+     return static_cast<jint>(info);
+ }
+ 
++// Neon Box loads this library with System.loadLibrary alone, like Eden's.
++JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
++    JNIEnv* env;
++    if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) {
++        return JNI_ERR;
++    }
++    Common::Android::Initialize(vm, env);
++    return JNI_VERSION_1_6;
++}
++
+ extern "C" JNIEXPORT void JNICALL
+ Java_org_yuzu_yuzu_1emu_NativeLibrary_initJvm(JNIEnv *env, jclass clazz) {
+     JavaVM *vm;
+diff -ru a/src/audio_core/CMakeLists.txt b/src/audio_core/CMakeLists.txt
+--- a/src/audio_core/CMakeLists.txt
++++ b/src/audio_core/CMakeLists.txt
+@@ -238,11 +238,14 @@
+     target_compile_definitions(audio_core PRIVATE HAVE_CUBEB=1)
+ endif()
+ 
++# Neon Box: SDL brings its own JNI_OnLoad and Java classes; Android has Oboe and Cubeb.
++if (NOT ANDROID)
+ target_sources(audio_core PRIVATE
+     sink/sdl3_sink.cpp
+     sink/sdl3_sink.h)
+ 
+ target_link_libraries(audio_core PRIVATE SDL3::SDL3)
+ target_compile_definitions(audio_core PRIVATE HAVE_SDL3)
++endif()
+ 
+ create_target_directory_groups(audio_core)
+diff -ru a/src/common/android/android_common.h b/src/common/android/android_common.h
+--- a/src/common/android/android_common.h
++++ b/src/common/android/android_common.h
+@@ -7,6 +7,7 @@
+ #pragma once
+ 
+ #include <string>
++#include <vector>
+ 
+ #include <jni.h>
+ #include "common/common_types.h"
+diff -ru a/src/common/fs/fs_paths.h b/src/common/fs/fs_paths.h
+--- a/src/common/fs/fs_paths.h
++++ b/src/common/fs/fs_paths.h
+@@ -40,6 +40,6 @@
+ #define RYUJINX_DIR "Ryujinx"
+ 
+ // yuzu-specific files
+-#define LOG_FILE "lemon_log.txt"
++#define LOG_FILE "eden_log.txt"
+ #define LOSSLESS_DLL_FILE "Lossless.dll"
+ #define LOSSLESS_CACHE_FILE "lsfg_spirv.cache"
