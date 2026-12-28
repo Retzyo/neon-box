@@ -238,6 +238,10 @@ async def main():
         for lg in langs:
             for rd in('true','false'):
                 await Q(f"_s.lang=S.lang='{lg}';pickLang();sheets0();S.update={{v:'9.2',mb:124,ready:{rd}}};render();open(updSheet)"); eq(f'update sheet fits {lg}',await Q("(c=>[c.scrollWidth<=c.clientWidth,[...c.querySelectorAll('.btn')].every(e=>e.scrollWidth<=e.clientWidth+1)])(document.querySelector('#sheet .card'))"),[True,True])
+        # the first start after an update says so, once; a fresh install and other builds stay quiet
+        SAID="[document.querySelector('#toast').hidden?'':document.querySelector('#toast').textContent,S.settings.lastver]"
+        for n,fl,before,want in(('from 1.0, which kept no note','open',{},['Updated to version 1.6A','1.6A']),('from a later one','open',{'lastver':'1.5'},['Updated to version 1.6A','1.6A']),('the same version','open',{'lastver':'1.6A'},['','1.6A']),('a fresh install','open',None,['','1.6A']),('a personal build','mine',{},['',None])):
+            z=state(flavor=fl,first=before is None); z['settings'].update(before or {}); u=await page(b,412,916,z,1); eq('after an update: '+n,await u.evaluate(SAID),want); await u.context.close()
         await q.context.close(); q=await page(b,412,916,state(),1); await Q("nbEvent('update',null);go('about')"); eq('a personal build has none of it',await Q("[...document.querySelectorAll('[data-sw=autoupdate],[data-k=update]')].length"),0); await q.context.close()
         print(ok,'ok',bad,'bad',g.errs); await b.close(); return bad
 import sys; sys.exit(1 if asyncio.run(main()) else 0)

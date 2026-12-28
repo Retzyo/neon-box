@@ -4,7 +4,7 @@
 # needs: NDK, ANDROID_JAR (API 35+), LIBS (folder with libcore_*.so), ENGINES (made by get-engines.py), ADRENOTOOLS_DIR; optional KEYSTORE, KEY_ALIAS, KEY_PASS
 set -euo pipefail
 cd "$(dirname "$0")/.."; : "${NDK:?}" "${ANDROID_JAR:?}" "${LIBS:?}" "${ENGINES:?}" "${ADRENOTOOLS_DIR:?}"
-FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=1.0; CODE=1000
+FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=1.1; CODE=1100
 if [ "$FLAVOR" = alpha ]; then ID=com.retsyo.nbalpha; VER=1.7A; CODE=170; fi
 AAPT2=${AAPT2:-aapt2}; W=${WORK:-build}; OUTAPK=${1:-NeonBox-$FLAVOR.apk}; rm -rf "$W/stage" "$W/classes" "$W/res"; mkdir -p "$W/stage/lib/arm64-v8a" "$W/classes" "$W/res"
 STRIP=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip

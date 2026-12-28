@@ -20,7 +20,7 @@ const layer=()=>sheetStack.length?sheet:drawer?side:document;
 /* room for the phone's own bars. Android gives their size once, often before this page is there to hear it, so the menu also asks when it starts */
 const edges=d=>{['t','r','b','l','k'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,(d[i]||0)+'px'));document.body.classList.toggle('typing',d[4]>0);fit();if(d[4]>0&&document.activeElement)document.activeElement.scrollIntoView({block:'nearest'})};
 addEventListener('resize',()=>fit());document.fonts.addEventListener('loadingdone',()=>fit());
-function boot(){edges(ask('insets'));S=JSON.parse(NB.state());return Promise.all(['lang.json','systems.json'].map(u=>fetch('/'+u).then(r=>r.json()))).then(([l,c])=>{window.LANGS=l;CAT=c.systems;APPS=c.apps||[];pickLang();city.rain(S.settings.rain!==false);frame();render();problems();setInterval(status1,15000)})}
+function boot(){edges(ask('insets'));S=JSON.parse(NB.state());return Promise.all(['lang.json','systems.json'].map(u=>fetch('/'+u).then(r=>r.json()))).then(([l,c])=>{window.LANGS=l;CAT=c.systems;APPS=c.apps||[];pickLang();city.rain(S.settings.rain!==false);frame();render();problems();updated();setInterval(status1,15000)})}
 let PL,BY;function pickLang(){EN=LANGS.en;TX=LANGS[S.lang]||EN;document.documentElement.lang=S.lang;PL=new Intl.PluralRules(S.lang);BY=new Intl.Collator(S.lang).compare}
 /* top: name, controllers, battery, clock. bottom: the two menus and what each button does */
 function frame(){head.innerHTML=`<span class="brand">NEON<i>BOX</i></span><span class="stat" id="stat"></span>`;
@@ -202,6 +202,8 @@ const askOld=()=>{if(S.old>0&&!S.settings.oldasked&&!busy('old')&&tab==='home'&&
 const updKey=u=>u.v+(u.ready?'!':'');
 function updSheet(){const u=S.update;return u?hd(tr('upd_t',esc(u.v)))+`<p>${tr(u.ready?'upd_ready':'upd_found',size(u.mb))}</p><div class="btns">${btn(u.ready?'putupdate':'getupdate',tr(u.ready?'upd_go':'upd_get'),'main')}${btn('close',tr('upd_later'),'quiet')}</div>`:hd(tr('upd_none'))}
 const askUpdate=()=>{const u=S.update;if(u&&S.settings.updasked!==updKey(u)&&!busy('update')&&tab==='home'&&!sheetStack.length&&!drawer)open(updSheet,()=>set('updasked',updKey(u)))};
+/** The first start after an update says that it worked. 1.0 kept no note of its version, but whoever used it has been past the welcome. */
+function updated(){const o=S.settings.lastver,v=S.version;if((S.flavor||{}).id!=='open'||o===v)return;if(o||S.settings.seen)toast(tr('upd_done',v));set('lastver',v)}
 const updRows=()=>(S.flavor||{}).id!=='open'?'':sw('autoupdate','upd_auto','upd_auto_n',true)+(busy('update')?`<div class="row"><span>${bar('update','upd_busy')}</span></div>`:`<button class="row" data-act="${S.update?'updsheet':'lookupdate'}" data-k="update"><span><b>${S.update?tr('upd_t',esc(S.update.v)):tr('upd_look')}</b></span>${icon('next')}</button>`);
 
 /* ---- side menus ---- */

@@ -454,5 +454,6 @@
 "upd_go": "Aggiorna ora",
 "upd_get": "Scarica",
 "upd_later": "Più tardi",
-"upd_fail": "L’aggiornamento non è riuscito. Riprova più tardi."
+"upd_fail": "L’aggiornamento non è riuscito. Riprova più tardi.",
+"upd_done": "Aggiornato alla versione {0}"
 }

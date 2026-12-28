@@ -143,6 +143,7 @@ a('upd_go','Update now','Atualizar agora','Actualizar ahora')
 a('upd_get','Download','Baixar','Descargar')
 a('upd_later','Later','Depois','Más tarde')
 a('upd_fail','The update did not work. Try again later.','A atualização não deu certo. Tente de novo mais tarde.','La actualización no funcionó. Inténtalo más tarde.')
+a('upd_done','Updated to version {0}','Atualizado para a versão {0}','Actualizado a la versión {0}')
 from pt_pt import portugal,OWN
 out={'en':{k:v[0] for k,v in L.items()},'pt-BR':{k:v[1] for k,v in L.items()},'pt-PT':{k:portugal(k,v[1]) for k,v in L.items()},'es':{k:v[2] for k,v in L.items()}}
 bad=[f'pt_pt.py: {k} is not in the app' for k in OWN if k not in L]

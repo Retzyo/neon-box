@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1
+
+- After an update, Neon Box says which version it is now.
+
 ## 1.0
 
 The first public version. It has everything from the test versions below, up to 1.7A, without the Nintendo Switch engines: Switch games open in the Eden app.
