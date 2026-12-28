@@ -6,7 +6,7 @@ H=os.path.dirname(os.path.abspath(__file__)); W=os.path.join(H,'..','app','asset
 base=json.load(open(W+'systems.json')); cat=base['systems']
 # what build-apk.sh makes of the catalogue when the Switch engine goes in
 def personal():
-    o=json.load(open(os.path.join(H,'..','scripts','personal-switch.json'))); c=json.loads(json.dumps(base))
+    o=json.load(open(os.path.join(H,'..','scripts','switch-engine.json'))); c=json.loads(json.dumps(base))
     for s in c['systems']:
         if s['id'] in o:
             for k in o[s['id']]['drop']: s.pop(k,None)

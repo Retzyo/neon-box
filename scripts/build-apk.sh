@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Packs the app without Gradle. Works with a normal Android SDK or with aapt2 + dx/d8 found on the PATH.
-# FLAVOR: "open" (default), "alpha" (another app id and icon, so it can sit next to the others) or "mine" (with the Switch engine, for one phone).
+# FLAVOR: "open" (default), "alpha" (another app id and icon, so it can sit next to the others) or "mine" (with all Switch engines, for one phone).
 # needs: NDK, ANDROID_JAR (API 35+), LIBS (folder with libcore_*.so), ENGINES (made by get-engines.py), ADRENOTOOLS_DIR; optional KEYSTORE, KEY_ALIAS, KEY_PASS
 set -euo pipefail
 cd "$(dirname "$0")/.."; : "${NDK:?}" "${ANDROID_JAR:?}" "${LIBS:?}" "${ENGINES:?}" "${ADRENOTOOLS_DIR:?}"
-FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=1.1; CODE=1100
+FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=1.1; CODE=1101
 if [ "$FLAVOR" = alpha ]; then ID=com.retsyo.nbalpha; VER=1.7A; CODE=170; fi
 AAPT2=${AAPT2:-aapt2}; W=${WORK:-build}; OUTAPK=${1:-NeonBox-$FLAVOR.apk}; rm -rf "$W/stage" "$W/classes" "$W/res"; mkdir -p "$W/stage/lib/arm64-v8a" "$W/classes" "$W/res"
 STRIP=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip
@@ -13,16 +13,9 @@ cmake --build "$W/native" >/dev/null
 for f in "$W"/native/libneonbox.so "$W"/native/adrenotools/src/hook/lib*.so; do "$STRIP" -s -o "$W/stage/lib/arm64-v8a/$(basename "$f")" "$f"; done
 cp "$LIBS"/libcore_*.so "$W/stage/lib/arm64-v8a/"; cp "$ENGINES"/lib/*.so "$W/stage/lib/arm64-v8a/"
 rm -rf "$W/assets"; cp -r app/assets "$W/assets"
-if [ -f "$ENGINES/lib/libyuzu-android.so" ]; then python3 - "$W/assets/systems.json" scripts/personal-switch.json <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1])); o = json.load(open(sys.argv[2]))
-for s in d['systems']:
-    if s['id'] in o:
-        for k in o[s['id']]['drop']: s.pop(k, None)
-        s.update(o[s['id']]['set'])
-json.dump(d, open(sys.argv[1], 'w'), ensure_ascii=False, separators=(',', ':'))
-PY
-fi
+python3 scripts/switch-catalog.py "$W/assets/systems.json" "$ENGINES/lib"
+# a Switch engine compiled from its source brings no driver helpers of its own: they are the same as ours
+if grep -q '"kind":"switch"' "$W/assets/systems.json" && [ ! -d "$ENGINES/assets/hooks/switch" ]; then mkdir -p "$W/assets/hooks/switch"; cp "$W"/stage/lib/arm64-v8a/lib{main_hook,file_redirect_hook,hook_impl,gsl_alloc_hook}.so "$W/assets/hooks/switch/"; fi
 printf '{"id":"%s","name":"%s"}' "$FLAVOR" "$NAME" > "$W/assets/flavor.json"
 rm -rf "$W/myres"; cp -r app/res "$W/myres"; if [ -d "app/flavors/$FLAVOR" ]; then cp -r "app/flavors/$FLAVOR/res/." "$W/myres/"; [ -f "app/flavors/$FLAVOR/icon.png" ] && cp "app/flavors/$FLAVOR/icon.png" "$W/assets/www/icon.png"; fi
 sed -e "s/@ID@/$ID/g" -e "s/@NAME@/$NAME/g" -e "s/@VER@/$VER/g" -e "s/@CODE@/$CODE/g" app/AndroidManifest.xml > "$W/AndroidManifest.xml"

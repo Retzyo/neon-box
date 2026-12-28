@@ -24,13 +24,14 @@ JOBS = [('kr.co.iefriends.pcsx2.NativeApp', ['libemucore.so', 'libemucore80.so']
 JOBS += [('dev.dfd.fractal.nativeinterface.' + n, ['libCemuAndroid.so'], kotlin(F + n + '.kt')) for n in ('NativeEmulation', 'NativeActiveSettings', 'NativeSettings', 'NativeInput', 'NativeSwkbd')]
 total = 0
 YZ = src + '/dx.txt'
-if os.path.exists(YZ) and os.path.exists(libs + '/libyuzu-android.so'):
+ENG = next((n for n in ('libyuzu-android.so', 'liblemon-android.so', 'libhokkaido-android.so') if os.path.exists(f'{libs}/{n}')), '')
+if os.path.exists(YZ) and ENG:
     P = {'V': 'void', 'I': 'int', 'Z': 'boolean', 'J': 'long', 'F': 'float', 'D': 'double', 'S': 'short', 'B': 'byte'}
     def ty(x):
         k = len(x) - len(x.lstrip('[')); x = x.lstrip('['); return P.get(x, x[1:-1].replace('/', '.')) + '[]' * k
     want = {}
     for c, n, a, r in re.findall(r'(?m)^(\S+); .*native (\w+) \((.*?)\)(\S+)$', open(YZ).read()): want.setdefault(c, {})[n] = (ty(r), ','.join(ty(q) for q in re.findall(r'\[*(?:L[^;]+;|[ZBSCIJFD])', a)))
-    JOBS += [('org.yuzu.yuzu_emu.' + c.replace('/', '.'), ['libyuzu-android.so'], want[c]) for c in ('NativeLibrary', 'features/input/NativeInput', 'utils/NativeConfig', 'utils/GameMetadata', 'utils/NativeFreedrenoConfig')]
+    JOBS += [('org.yuzu.yuzu_emu.' + c.replace('/', '.'), [ENG], want[c]) for c in ('NativeLibrary', 'features/input/NativeInput', 'utils/NativeConfig', 'utils/GameMetadata', 'utils/NativeFreedrenoConfig')]
 for cls, ls, want in JOBS:
     mine = natives(cls); total += len(mine)
     if not mine: bad.append(f'{cls}: no native functions found')

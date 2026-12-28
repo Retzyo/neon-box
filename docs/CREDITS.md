@@ -23,10 +23,10 @@ Neon Box is a host. The emulation is the work of these projects. Thank you.
 | SDL 3 (Java part altered: package renamed to org.libsdl.xbx for one copy) | window for the Xbox engine | zlib | https://github.com/libsdl-org/SDL |
 | librashader | shaders in the PlayStation 2 engine | MPL-2.0 or GPL-3.0 | https://github.com/SnowflakePowered/librashader |
 | Eden 0.2.1 (personal builds only) | Nintendo Switch; two system function names changed, see `scripts/get-switch.py` | GPL-3.0 | https://git.eden-emu.dev/eden-emu/eden |
-| Hokkaido 0.8.1, a fork of Eden (personal builds only) | Nintendo Switch 2, an experiment; changed as in `scripts/build-hokkaido.sh` and `scripts/hokkaido/neonbox.patch` | GPL-3.0-or-later | https://github.com/pavelgajdo/Hokkaido/tree/android-0.8.1 |
+| Hokkaido 0.8.1, a fork of Eden | Nintendo Switch, and as an experiment Switch 2; changed as in `scripts/build-hokkaido.sh` and `scripts/hokkaido/neonbox.patch` | GPL-3.0-or-later | https://github.com/pavelgajdo/Hokkaido/tree/android-0.8.1 |
 | Lemon 2.1.0, a fork of Eden (personal builds only) | Nintendo Switch, the usual engine; changed as in `scripts/build-lemon.sh` and `scripts/lemon/neonbox.patch` | GPL-3.0-or-later | https://github.com/Ghael-V/Lemon-Project |
 | eden-duo, Duet Plus | settings for some Switch games and the stable GPU mode | GPL-3.0 | https://github.com/tapionallanaire/eden-duo |
-| Neon Turnip (personal builds only) | Mesa 26.3.2 with `drivers/neon-turnip/neon-r2.patch`; the test driver is Mesa 26.3.3 with `neon-r3.patch`, which holds seven later fixes from Mesa's own main branch | MIT | https://gitlab.freedesktop.org/mesa/mesa |
+| Neon Turnip | Mesa 26.3.2 with `drivers/neon-turnip/neon-r2.patch`; the test driver is Mesa 26.3.3 with `neon-r3.patch`, which holds seven later fixes from Mesa's own main branch | MIT | https://gitlab.freedesktop.org/mesa/mesa |
 | Snapdragon Game Super Resolution 1 | Neon Upscale | BSD-3-Clause | https://github.com/SnapdragonGameStudios/snapdragon-gsr |
 | libadrenotools | loading graphics drivers | BSD-2-Clause | https://github.com/bylaws/libadrenotools |
 | libretro API headers | talking to the engines | MIT | https://github.com/libretro/libretro-common |

@@ -3,7 +3,7 @@
 
 usage: get-engines.py OUT_DIR [CACHE_DIR]     the first run needs github.com
 Every download is checked against the SHA-256 below. Matching source code: docs/CREDITS.md.
-Set SWITCH_APK to an Eden APK, or one made from it, to add the Switch engine to a personal build, and SWITCH_LEMON and SWITCH_HOKKAIDO to the ones made by build-lemon.sh and build-hokkaido.sh.
+Set SWITCH_HOKKAIDO to the Switch engine made by build-hokkaido.sh, as the published app has it. For a personal build SWITCH_APK can be an Eden APK, or one made from it, and SWITCH_LEMON the engine made by build-lemon.sh.
 OUT_DIR/lib gets the libraries, OUT_DIR/assets what the engines read at run time.
 """
 import hashlib, os, re, shutil, subprocess, sys, urllib.request, zipfile
@@ -48,7 +48,8 @@ for k, (url, sha) in APKS.items():
 p = out + '/lib/libSDL3.so'; b = open(p, 'rb').read(); n = b.count(b'org/libsdl/app/')
 if n < 5: sys.exit(f'libSDL3.so: expected at least 5 class names, found {n}')
 open(p, 'wb').write(b.replace(b'org/libsdl/app/', b'org/libsdl/xbx/'))
-# Personal builds only: the Switch engine from an APK you already have. It is never downloaded, and releases are built without it.
+# The Switch engine is never downloaded: it is compiled from its source, or comes from an APK you already have.
 mine = os.environ.get('SWITCH_APK') or os.environ.get('NEONBOXX_APK')       # its old name
-if mine and subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'get-switch.py'), out, mine] + [os.environ[k] for k in ('SWITCH_LEMON', 'SWITCH_HOKKAIDO') if os.environ.get(k)]).returncode: sys.exit(1)
+built = [os.environ[k] for k in ('SWITCH_LEMON', 'SWITCH_HOKKAIDO') if os.environ.get(k)]
+if (mine or built) and subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'get-switch.py'), out, mine or '-'] + built).returncode: sys.exit(1)
 for d in ('lib', 'assets'): print(d, sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(f'{out}/{d}') for f in fs) >> 20, 'MB')

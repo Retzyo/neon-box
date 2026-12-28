@@ -27,12 +27,12 @@ dex = z.read('classes.dex')
 for w in (b'com/winlator', b'WinActivity', b'vnd.android.package-archive'):
     if w in dex: bad.append(f'classes.dex mentions {w.decode()}')
 # The Switch engine brings its driver helpers and driver, and asks for one class of Kotlin while it loads
-if 'lib/arm64-v8a/libyuzu-android.so' in names:
+if any(f'lib/arm64-v8a/lib{n}-android.so' in names for n in ('yuzu', 'lemon', 'hokkaido')):
     for n in ('libmain_hook.so', 'libfile_redirect_hook.so', 'libhook_impl.so', 'libgsl_alloc_hook.so'):
         if f'assets/hooks/switch/{n}' not in names: bad.append(f'Switch engine: no {n}')
     if 'assets/drivers/neon-turnip.zip' not in names: bad.append('Switch engine: no driver')
     if b'Lkotlin/Pair;' not in dex: bad.append('Switch engine: no kotlin.Pair, it would end while loading')
-if 'lib/arm64-v8a/liblemon-android.so' in names and 'lib/arm64-v8a/libc++_shared.so' not in names: bad.append('the newer Switch engine needs libc++_shared.so')
+if any(f'lib/arm64-v8a/lib{n}-android.so' in names for n in ('lemon', 'hokkaido')) and 'lib/arm64-v8a/libc++_shared.so' not in names: bad.append('the newer Switch engine needs libc++_shared.so')
 # Play Protect turns away an app made for an Android more than two versions back (INSTALL_FAILED_VERIFICATION_FAILURE), and what comes with a newer target has to be there too
 tree = run(os.environ.get('AAPT2', 'aapt2'), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', apk); man = run(os.environ.get('AAPT2', 'aapt2'), 'dump', 'badging', apk); target = int(re.search(r"targetSdkVersion:'(\d+)'", man).group(1))
 own = "package: name='com.retsyo.neonbox'" in man        # the published app updates itself; no other build may install anything

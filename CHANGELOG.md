@@ -2,6 +2,7 @@
 
 ## 1.1
 
+- Nintendo Switch and Switch 2 inside the app, with Hokkaido 0.8.1. The Switch 2 is an experiment: few games run. Both need the keys and the firmware from your own console, and a strong phone.
 - After an update, Neon Box says which version it is now.
 
 ## 1.0

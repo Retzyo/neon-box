@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Personal builds only: compiles the Switch 2 engine, Hokkaido 0.8.1 (GPL-3.0-or-later, https://github.com/pavelgajdo/Hokkaido, tag android-0.8.1, commit 6802ad46d5), as a library with a name of its own.
+# Compiles the engine for Switch and Switch 2, Hokkaido 0.8.1 (GPL-3.0-or-later, https://github.com/pavelgajdo/Hokkaido, tag android-0.8.1, commit 6802ad46d5), as a library with a name of its own.
 # usage: NDK=... build-hokkaido.sh HOKKAIDO_SOURCE OUT.so     (the source folder is changed; needs CMake 3.31+, ninja, about 3 GB and an hour or so)
 # What is changed: the library's name, the desktop sound output is left out, and the library sets itself up when it is loaded (scripts/hokkaido/neonbox.patch). Its second engine, Banana Native, is a separate program and not part of this.
 set -euo pipefail

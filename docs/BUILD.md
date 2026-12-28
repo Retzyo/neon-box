@@ -12,13 +12,13 @@ export PATH=$ANDROID_HOME/build-tools/35.0.0:$PATH                # aapt2, d8, z
 scripts/build-apk.sh NeonBox.apk
 ```
 
-`FLAVOR` picks the build: `open` (default), `alpha` (app id `com.retsyo.nbalpha`, purple icon, for trying a version next to the released one) or `mine` (for one phone, with the Switch engine). All of them are called Neon Box.
+`FLAVOR` picks the build: `open` (default), `alpha` (app id `com.retsyo.nbalpha`, purple icon, for trying a version next to the released one) or `mine` (for one phone, with all Switch engines). All of them are called Neon Box.
 
 The app targets Android 35. Google Play Protect refuses to install an app whose target is more than two versions behind Android's own, so keep it current. From target 29 on Android starts no program that lies in an app's own folder: everything that runs has to be a library of the app.
 
-Set `SWITCH_APK=/path/to/your.apk` before `get-engines.py` to build a personal version with the Switch engine from an APK you already have. Nothing is downloaded for it, and public releases are built without it. `scripts/get-switch.py ENGINES_DIR your.apk [engine.so...]` does only this step.
+The Switch engine of the published app is Hokkaido 0.8.1, compiled from its source by `scripts/build-hokkaido.sh` (what is changed in it: `scripts/hokkaido/neonbox.patch`). Set `SWITCH_HOKKAIDO=/path/to/libhokkaido-android.so` before `get-engines.py`; without it the app is built without a Switch engine and opens Switch games in Eden's own app.
 
-The Switch comes with three engines. The usual one is Lemon 2.1.0, compiled from its source by `scripts/build-lemon.sh` (what is changed in it: `scripts/lemon/neonbox.patch`); set `SWITCH_LEMON=/path/to/liblemon-android.so` before `get-engines.py`, or give it as the third word of `get-switch.py`. The Eden of your APK can be chosen for a single game. Games of the Switch 2 (their id begins with 04) get Hokkaido 0.8.1, compiled by `scripts/build-hokkaido.sh`; set `SWITCH_HOKKAIDO=/path/to/libhokkaido-android.so`. Without the Lemon file the app uses Eden for everything.
+A personal build can hold two more, and then the Switch 2 (ids that begin with 04) gets Hokkaido, everything else Lemon, and each game can choose. `SWITCH_LEMON=/path/to/liblemon-android.so` is Lemon 2.1.0, compiled by `scripts/build-lemon.sh` (`scripts/lemon/neonbox.patch`); `SWITCH_APK=/path/to/your.apk` takes the Eden of an APK you already have. Nothing is downloaded for any of them. `scripts/get-switch.py ENGINES_DIR your.apk|- [engine.so...]` does only this step.
 
 `app/assets/ps3-games.txt` holds the settings single PlayStation 3 games need. `python3 scripts/ps3-games.py ARMSX3_SOURCE app/assets/ps3-games.txt` writes it again from a newer ARMSX3. The driver it adds and how that was built: `drivers/neon-turnip/`.
 

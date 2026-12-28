@@ -37,7 +37,7 @@ Older test versions are marked "Pre-release" on the [releases page](https://gith
 | PlayStation 3 (experimental, flagship phones) | ARMSX3 | inside Neon Box, needs Sony's system software |
 | Xbox | hakuX | inside Neon Box |
 | Wii U | Fractal (Cemu) | inside Neon Box |
-| Nintendo Switch | Eden | its own app, opened from the library (personal builds can include it, see [docs/BUILD.md](docs/BUILD.md)) |
+| Nintendo Switch, Switch 2 (experimental, flagship phones) | Hokkaido | inside Neon Box, needs the keys and firmware from your own console |
 
 The PlayStation 2, PlayStation 3, Xbox and Wii U engines are the unmodified libraries from their projects' own releases, driven by Neon Box's screen, controls and menu. The one change is a renamed Java package inside the Xbox engine's SDL library.
 
@@ -52,7 +52,7 @@ The PlayStation 2, PlayStation 3, Xbox and Wii U engines are the unmodified libr
 
 ## Build
 
-See [docs/BUILD.md](docs/BUILD.md). Twelve engines are built from the official sources pinned in [scripts/sources.lock](scripts/sources.lock); the four big ones come from the releases pinned in [scripts/get-engines.py](scripts/get-engines.py).
+See [docs/BUILD.md](docs/BUILD.md). Twelve engines are built from the official sources pinned in [scripts/sources.lock](scripts/sources.lock), Hokkaido by [scripts/build-hokkaido.sh](scripts/build-hokkaido.sh); the four big ones come from the releases pinned in [scripts/get-engines.py](scripts/get-engines.py).
 
 ## Licence
 

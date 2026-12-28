@@ -26,7 +26,7 @@ for i, keys in {'n3ds': 'pt-BR es it ru ja ko zh-CN', 'dc': 'es it ja', 'saturn'
 for c in next(s for s in d['systems'] if s['id'] == 'saturn')['cores']:
     if not c.get('biosAny') or 'hle' in c: bad.append(f"saturn/{c['id']}: needs a BIOS and does not say so")
 # the Switch page of personal builds is written apart, so its texts are looked up here
-own = json.loads(rd('..', 'scripts', 'personal-switch.json'))['switch']['set']
+own = json.loads(rd('..', 'scripts', 'switch-engine.json'))['switch']['set']
 for l, t in lang.items(): bad += [f'{l}: no text {k}' for k in ['note_' + own['note']] + [b['label'] for b in own['bios'] if 'label' in b] if k not in t]
 # PC games are gone, and no engine is fetched from the net
 every = d['systems'] + d['apps']; bad += [f'{i} is back in the catalogue' for i in ('windows', 'gamenative', 'winnative') if any(s['id'] == i for s in every)] + [f"{s['id']}: has a repo to download from" for s in every if 'repo' in s or 'repo' in s.get('app', {})]
@@ -34,7 +34,7 @@ bad += [f'{l}: {k} speaks of the PC part' for l, t in lang.items() for k, v in t
 if not {'nsp', 'xci', 'nro'} <= set(next(s for s in d['systems'] if s['id'] == 'switch')['ext']): bad.append('switch: a kind of file is missing in ext')
 # every text has someone who shows it. Some are put together from a beginning and a name, and those are matched by their beginning
 js = rd('assets', 'www', 'app.js'); css = re.sub(r'/\*.*?\*/', '', rd('assets', 'www', 'app.css'), flags=re.S); page = rd('assets', 'www', 'index.html'); java = ''.join(open(os.path.join(home, f), encoding='utf-8').read() for f in os.listdir(home))
-words = set(re.findall(r'\w+', js + java + rd('assets', 'systems.json') + rd('..', 'scripts', 'personal-switch.json'))); made = re.compile(r'(err|note|needs|tab|app|crash|menu)_\w+|class\d|q\d|p_\w+_n|p_(cool|balanced|turbo)|o_\w+_[td]')
+words = set(re.findall(r'\w+', js + java + rd('assets', 'systems.json') + rd('..', 'scripts', 'switch-engine.json'))); made = re.compile(r'(err|note|needs|tab|app|crash|menu)_\w+|class\d|q\d|p_\w+_n|p_(cool|balanced|turbo)|o_\w+_[td]')
 bad += [f'{k}: a text that nothing shows' for k in en if k not in words and not made.fullmatch(k)] + [f'{k}: a text of a page or app that is gone' for k in en if k.startswith('tab_') and k[4:] not in words or k.startswith('app_') and k[4:] not in {'open'} | {a['kind'] for a in d['apps']}]
 # every class in the styles is on something, and what the menu calls is there to be called
 bad += [f'.{c}: a style that nothing wears' for c in sorted(set(re.findall(r'\.([a-zA-Z][\w-]*)', re.sub(r'url\([^)]*\)|"[^"]*"', '', css)))) if not re.search(rf'(?<![\w-]){c}(?![\w-])', js + page)]
