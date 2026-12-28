@@ -2,6 +2,8 @@
 <h1 align="center">Neon Box</h1>
 <p align="center">Fifteen consoles in one free Android app, with a rainy neon city for a menu.<br>Made by Retsyo, <a href="mailto:retzyowork@gmail.com">retzyowork@gmail.com</a></p>
 
+<p align="center"><a href="https://github.com/Retzyo/neon-box/releases/latest"><b>Download Neon Box</b></a></p>
+
 **Android 13 or newer, 64-bit ARM.** English, Português (Brasil e Portugal), Español, Italiano, Русский, 日本語, 한국어, 简体中文.
 
 Neon Box comes with no games, no BIOS files and no keys. Use dumps of the games and consoles you own.
@@ -9,6 +11,15 @@ Neon Box comes with no games, no BIOS files and no keys. Use dumps of the games 
 ![Menus: home, library, a game, Nintendo Switch](docs/screens/menus.png)
 
 *Sample library with invented games.*
+
+## Download and updates
+
+1. On the phone, open the [latest release](https://github.com/Retzyo/neon-box/releases/latest) and download the file that ends in `.apk`.
+2. Open it. Android asks once whether your browser may install apps.
+
+Neon Box looks here for a newer version while its menu is open and the phone is online, at most once an hour. On Wi-Fi it downloads the new version by itself, on mobile data it asks first. It installs nothing before you say yes, and Android asks as well. Turn this off with "Update by itself" in Settings.
+
+Older test versions are marked "Pre-release" on the [releases page](https://github.com/Retzyo/neon-box/releases). They install next to Neon Box as an app of their own and do not update themselves.
 
 ## Consoles
 

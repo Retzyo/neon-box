@@ -62,3 +62,11 @@ g++ -std=c++20 -w -I native -I native/include tests/engine/window_test.cpp nativ
 - `native`: loads one engine at a time and gives it video (OpenGL ES or Vulkan), sound and input.
 - `app/assets/systems.json`: consoles, engines, quality levels, system files.
 - `app/assets/lang.json`: the texts, written by `scripts/make-lang.py` (run it from `app/assets`). English, Brazilian Portuguese and Spanish are in the script, European Portuguese follows from the Brazilian (`scripts/pt_pt.py`), and every other language has its own file in `scripts/lang`. A new language also needs its name in `TONGUES` (`app.js`) and the codes the engines use in `Lang.java`; `tests/check_catalog.py` tells what is missing.
+
+## Publishing a version
+
+The app finds its own updates among the releases of this repository (`Update.java`). For each new version:
+
+1. Raise `VER` and `CODE` of the open build in `scripts/build-apk.sh`. `VER` is whole numbers with dots (1.1, 1.2), `CODE` always goes up.
+2. Build with `KEYSTORE`, `KEY_ALIAS` and `KEY_PASS` of the release key. Always the same key: Android and Neon Box refuse an update signed with another one. Never commit the key.
+3. Make a release with the version as its tag (`1.1`) and attach the file as `NeonBox-1.1.apk`. Drafts and pre-releases are not offered to anyone.

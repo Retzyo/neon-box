@@ -130,6 +130,19 @@ a('dark_keys','Your keys are older than your firmware. Games can then load for e
 a('o_engine_t','Engine','Motor','Motor')
 a('o_engine_d','Automatic takes Lemon, and Hokkaido for games of the Switch 2. Choose another one if this game runs better with it. Your saves work in all of them.','O automático usa o Lemon e, nos jogos de Switch 2, o Hokkaido. Escolha outro se este jogo rodar melhor nele. Seus jogos salvos funcionam em todos.','El automático usa Lemon y, en los juegos de Switch 2, Hokkaido. Elige otro si este juego va mejor con él. Tus partidas funcionan en todos.')
 a('o_states','Allow saving states (slower)','Permitir salvar estado (mais lento)','Permitir guardar estados (más lento)')
+# 1.0: newer versions of the app itself
+a('upd_auto','Update by itself','Atualizar sozinho','Actualizar solo')
+a('upd_auto_n','Looks for a new version on GitHub while the phone is online. On Wi-Fi it is downloaded at once.','Procura uma versão nova no GitHub enquanto o aparelho estiver na internet. No Wi-Fi ela é baixada na hora.','Busca una versión nueva en GitHub mientras el teléfono tenga internet. Con Wi-Fi se descarga al momento.')
+a('upd_look','Look for an update','Procurar atualização','Buscar actualización')
+a('upd_none','This is the newest version','Esta é a versão mais nova','Esta es la versión más nueva')
+a('upd_busy','Downloading the new version…','Baixando a versão nova…','Descargando la versión nueva…')
+a('upd_t','Neon Box {0} is here','Chegou o Neon Box {0}','Ya está Neon Box {0}')
+a('upd_found','The download is {0}. Games, saves and settings stay.','São {0} para baixar. Jogos, saves e ajustes continuam.','La descarga ocupa {0}. Los juegos, las partidas y los ajustes se conservan.')
+a('upd_ready','It is downloaded. Android asks you to confirm, and Neon Box closes to update. Then open it again. Games, saves and settings stay.','Já foi baixado. O Android pede sua confirmação e o Neon Box fecha para atualizar. Depois é só abrir de novo. Jogos, saves e ajustes continuam.','Ya está descargado. Android te pide confirmación y Neon Box se cierra para actualizarse. Después vuelve a abrirlo. Los juegos, las partidas y los ajustes se conservan.')
+a('upd_go','Update now','Atualizar agora','Actualizar ahora')
+a('upd_get','Download','Baixar','Descargar')
+a('upd_later','Later','Depois','Más tarde')
+a('upd_fail','The update did not work. Try again later.','A atualização não deu certo. Tente de novo mais tarde.','La actualización no funcionó. Inténtalo más tarde.')
 from pt_pt import portugal,OWN
 out={'en':{k:v[0] for k,v in L.items()},'pt-BR':{k:v[1] for k,v in L.items()},'pt-PT':{k:portugal(k,v[1]) for k,v in L.items()},'es':{k:v[2] for k,v in L.items()}}
 bad=[f'pt_pt.py: {k} is not in the app' for k in OWN if k not in L]

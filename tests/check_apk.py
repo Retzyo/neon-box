@@ -35,7 +35,8 @@ if 'lib/arm64-v8a/libyuzu-android.so' in names:
 if 'lib/arm64-v8a/liblemon-android.so' in names and 'lib/arm64-v8a/libc++_shared.so' not in names: bad.append('the newer Switch engine needs libc++_shared.so')
 # Play Protect turns away an app made for an Android more than two versions back (INSTALL_FAILED_VERIFICATION_FAILURE), and what comes with a newer target has to be there too
 tree = run(os.environ.get('AAPT2', 'aapt2'), 'dump', 'xmltree', '--file', 'AndroidManifest.xml', apk); man = run(os.environ.get('AAPT2', 'aapt2'), 'dump', 'badging', apk); target = int(re.search(r"targetSdkVersion:'(\d+)'", man).group(1))
-if 'REQUEST_INSTALL_PACKAGES' in tree: bad.append('may install other apps')
+own = "package: name='com.retsyo.neonbox'" in man        # the published app updates itself; no other build may install anything
+if ('REQUEST_INSTALL_PACKAGES' in tree) != own: bad.append('cannot update itself' if own else 'may install other apps')
 if target < 35: bad.append(f'target {target}: Play Protect refuses the installation')
 if not re.search(r'allowNativeHeapPointerTagging\(0x\w+\)=false', tree): bad.append('the engines were not made for tagged pointers')
 if 'dataExtractionRules' not in tree: bad.append('no backup rules for Android 12 and up')

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0
+
+The first public version. It has everything from the test versions below, up to 1.7A, without the Nintendo Switch engines: Switch games open in the Eden app.
+
+- Updates itself: while the menu is open and the phone is online, Neon Box looks for a newer version on GitHub. On Wi-Fi it is downloaded at once, on mobile data only after you say so. You confirm before it is installed.
+
 ## 1.7A
 
 PlayStation 2:

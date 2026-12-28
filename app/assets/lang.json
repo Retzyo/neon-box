@@ -443,7 +443,19 @@
 "dark_keys":"Your keys are older than your firmware. Games can then load for ever without a picture. Add the newest prod.keys from your own Switch on the Nintendo Switch page, then open the game again.",
 "o_engine_t":"Engine",
 "o_engine_d":"Automatic takes Lemon, and Hokkaido for games of the Switch 2. Choose another one if this game runs better with it. Your saves work in all of them.",
-"o_states":"Allow saving states (slower)"
+"o_states":"Allow saving states (slower)",
+"upd_auto":"Update by itself",
+"upd_auto_n":"Looks for a new version on GitHub while the phone is online. On Wi-Fi it is downloaded at once.",
+"upd_look":"Look for an update",
+"upd_none":"This is the newest version",
+"upd_busy":"Downloading the new version…",
+"upd_t":"Neon Box {0} is here",
+"upd_found":"The download is {0}. Games, saves and settings stay.",
+"upd_ready":"It is downloaded. Android asks you to confirm, and Neon Box closes to update. Then open it again. Games, saves and settings stay.",
+"upd_go":"Update now",
+"upd_get":"Download",
+"upd_later":"Later",
+"upd_fail":"The update did not work. Try again later."
 },
 "pt-BR":{
 "continue_game":"Continuar",
@@ -889,7 +901,19 @@
 "dark_keys":"Suas chaves são mais antigas que o seu firmware. Assim os jogos podem ficar carregando para sempre, sem imagem. Adicione o prod.keys mais novo do seu próprio Switch na página Nintendo Switch e abra o jogo de novo.",
 "o_engine_t":"Motor",
 "o_engine_d":"O automático usa o Lemon e, nos jogos de Switch 2, o Hokkaido. Escolha outro se este jogo rodar melhor nele. Seus jogos salvos funcionam em todos.",
-"o_states":"Permitir salvar estado (mais lento)"
+"o_states":"Permitir salvar estado (mais lento)",
+"upd_auto":"Atualizar sozinho",
+"upd_auto_n":"Procura uma versão nova no GitHub enquanto o aparelho estiver na internet. No Wi-Fi ela é baixada na hora.",
+"upd_look":"Procurar atualização",
+"upd_none":"Esta é a versão mais nova",
+"upd_busy":"Baixando a versão nova…",
+"upd_t":"Chegou o Neon Box {0}",
+"upd_found":"São {0} para baixar. Jogos, saves e ajustes continuam.",
+"upd_ready":"Já foi baixado. O Android pede sua confirmação e o Neon Box fecha para atualizar. Depois é só abrir de novo. Jogos, saves e ajustes continuam.",
+"upd_go":"Atualizar agora",
+"upd_get":"Baixar",
+"upd_later":"Depois",
+"upd_fail":"A atualização não deu certo. Tente de novo mais tarde."
 },
 "pt-PT":{
 "continue_game":"Continuar",
@@ -1335,7 +1359,19 @@
 "dark_keys":"As suas chaves são mais antigas do que o firmware. Assim, os jogos podem ficar a carregar para sempre, sem imagem. Adicione o prod.keys mais recente da sua própria Switch na página Nintendo Switch e abra o jogo de novo.",
 "o_engine_t":"Motor",
 "o_engine_d":"O novo é mais recente e traz muitas correções. Escolha o anterior se este jogo corria melhor antes. Os jogos guardados funcionam nos dois.",
-"o_states":"Permitir guardar estado (mais lento)"
+"o_states":"Permitir guardar estado (mais lento)",
+"upd_auto":"Atualizar sozinho",
+"upd_auto_n":"Procura uma versão nova no GitHub enquanto o dispositivo estiver na internet. No Wi-Fi ela é baixada na hora.",
+"upd_look":"Procurar atualização",
+"upd_none":"Esta é a versão mais nova",
+"upd_busy":"A transferir a versão nova…",
+"upd_t":"Chegou o Neon Box {0}",
+"upd_found":"São {0} para transferir. Jogos, saves e ajustes continuam.",
+"upd_ready":"Já foi transferido. O Android pede sua confirmação e o Neon Box fecha para atualizar. Depois é só abrir de novo. Jogos, saves e ajustes continuam.",
+"upd_go":"Atualizar agora",
+"upd_get":"Transferir",
+"upd_later":"Depois",
+"upd_fail":"A atualização não deu certo. Tente de novo mais tarde."
 },
 "es":{
 "continue_game":"Continuar",
@@ -1781,7 +1817,19 @@
 "dark_keys":"Tus claves son más antiguas que tu firmware. Así los juegos pueden quedarse cargando para siempre sin imagen. Añade el prod.keys más nuevo de tu propia Switch en la página Nintendo Switch y abre el juego otra vez.",
 "o_engine_t":"Motor",
 "o_engine_d":"El automático usa Lemon y, en los juegos de Switch 2, Hokkaido. Elige otro si este juego va mejor con él. Tus partidas funcionan en todos.",
-"o_states":"Permitir guardar estados (más lento)"
+"o_states":"Permitir guardar estados (más lento)",
+"upd_auto":"Actualizar solo",
+"upd_auto_n":"Busca una versión nueva en GitHub mientras el teléfono tenga internet. Con Wi-Fi se descarga al momento.",
+"upd_look":"Buscar actualización",
+"upd_none":"Esta es la versión más nueva",
+"upd_busy":"Descargando la versión nueva…",
+"upd_t":"Ya está Neon Box {0}",
+"upd_found":"La descarga ocupa {0}. Los juegos, las partidas y los ajustes se conservan.",
+"upd_ready":"Ya está descargado. Android te pide confirmación y Neon Box se cierra para actualizarse. Después vuelve a abrirlo. Los juegos, las partidas y los ajustes se conservan.",
+"upd_go":"Actualizar ahora",
+"upd_get":"Descargar",
+"upd_later":"Más tarde",
+"upd_fail":"La actualización no funcionó. Inténtalo más tarde."
 },
 "it":{
 "continue_game":"Continua",
@@ -2227,7 +2275,19 @@
 "dark_keys":"Le tue chiavi sono più vecchie del firmware. I giochi possono restare in caricamento per sempre, senza immagine. Aggiungi il prod.keys più recente del tuo Switch nella pagina Nintendo Switch e riapri il gioco.",
 "o_engine_t":"Motore",
 "o_engine_d":"Automatico usa Lemon e, per i giochi di Switch 2, Hokkaido. Scegline un altro se questo gioco va meglio con quello. I salvataggi funzionano in tutti.",
-"o_states":"Consenti il salvataggio degli stati (più lento)"
+"o_states":"Consenti il salvataggio degli stati (più lento)",
+"upd_auto":"Aggiorna da solo",
+"upd_auto_n":"Cerca una nuova versione su GitHub quando il telefono è online. Con il Wi-Fi viene scaricata subito.",
+"upd_look":"Cerca un aggiornamento",
+"upd_none":"Questa è la versione più recente",
+"upd_busy":"Scaricamento della nuova versione…",
+"upd_t":"È arrivato Neon Box {0}",
+"upd_found":"Il download è di {0}. Giochi, salvataggi e impostazioni restano.",
+"upd_ready":"È già scaricato. Android chiede conferma e Neon Box si chiude per aggiornarsi. Poi riaprilo. Giochi, salvataggi e impostazioni restano.",
+"upd_go":"Aggiorna ora",
+"upd_get":"Scarica",
+"upd_later":"Più tardi",
+"upd_fail":"L’aggiornamento non è riuscito. Riprova più tardi."
 },
 "ja":{
 "continue_game":"続きから",
@@ -2673,7 +2733,19 @@
 "dark_keys":"キーがファームウェアより古いです。この場合、ゲームが映像なしで読み込み続けることがあります。ご自身のSwitchの最新のprod.keysをNintendo Switchのページで追加し、ゲームを開き直してください。",
 "o_engine_t":"エンジン",
 "o_engine_d":"自動では Lemon を使い、Switch 2 のゲームでは Hokkaido を使います。このゲームが別のエンジンの方がよく動く場合は、それを選んでください。セーブデータはどれでも使えます。",
-"o_states":"ステートセーブを使えるようにする（遅くなります）"
+"o_states":"ステートセーブを使えるようにする（遅くなります）",
+"upd_auto":"自動でアップデート",
+"upd_auto_n":"オンラインのとき、GitHubで新しいバージョンを探します。Wi-Fiではすぐにダウンロードします。",
+"upd_look":"アップデートを確認",
+"upd_none":"最新のバージョンです",
+"upd_busy":"新しいバージョンをダウンロード中…",
+"upd_t":"Neon Box {0} が出ました",
+"upd_found":"ダウンロードは{0}です。ゲーム、セーブ、設定はそのまま残ります。",
+"upd_ready":"ダウンロードが終わりました。Androidの確認のあと、Neon Boxは更新のために閉じます。終わったらもう一度開いてください。ゲーム、セーブ、設定はそのまま残ります。",
+"upd_go":"今すぐ更新",
+"upd_get":"ダウンロード",
+"upd_later":"あとで",
+"upd_fail":"アップデートできませんでした。あとでもう一度お試しください。"
 },
 "ko":{
 "continue_game":"이어하기",
@@ -3119,7 +3191,19 @@
 "dark_keys":"키가 펌웨어보다 오래되었습니다. 이 경우 게임이 화면 없이 계속 로딩될 수 있습니다. 본인 Switch의 최신 prod.keys를 Nintendo Switch 페이지에서 추가한 뒤 게임을 다시 여세요.",
 "o_engine_t":"엔진",
 "o_engine_d":"자동은 Lemon을 사용하고, Switch 2 게임에는 Hokkaido를 사용합니다. 이 게임이 다른 엔진에서 더 잘 실행되면 그 엔진을 선택하세요. 세이브는 모든 엔진에서 사용할 수 있습니다.",
-"o_states":"상태 저장 허용 (느려짐)"
+"o_states":"상태 저장 허용 (느려짐)",
+"upd_auto":"자동 업데이트",
+"upd_auto_n":"온라인일 때 GitHub에서 새 버전을 찾습니다. Wi-Fi에서는 바로 내려받습니다.",
+"upd_look":"업데이트 확인",
+"upd_none":"최신 버전입니다",
+"upd_busy":"새 버전을 내려받는 중…",
+"upd_t":"Neon Box {0} 버전이 나왔습니다",
+"upd_found":"다운로드 크기는 {0}입니다. 게임, 세이브, 설정은 그대로 유지됩니다.",
+"upd_ready":"다운로드가 끝났습니다. Android가 확인을 요청하고, Neon Box는 업데이트를 위해 닫힙니다. 그다음 다시 열어 주세요. 게임, 세이브, 설정은 그대로 유지됩니다.",
+"upd_go":"지금 업데이트",
+"upd_get":"내려받기",
+"upd_later":"나중에",
+"upd_fail":"업데이트하지 못했습니다. 나중에 다시 시도하세요."
 },
 "ru":{
 "continue_game":"Продолжить",
@@ -3565,7 +3649,19 @@
 "dark_keys":"Ваши ключи старее прошивки. Из-за этого игры могут загружаться бесконечно, без изображения. Добавьте самый новый prod.keys со своей Switch на странице Nintendo Switch и откройте игру снова.",
 "o_engine_t":"Движок",
 "o_engine_d":"Автоматически выбирается Lemon, а для игр Switch 2 — Hokkaido. Выберите другой, если эта игра идёт на нём лучше. Сохранения работают во всех.",
-"o_states":"Разрешить сохранение состояний (медленнее)"
+"o_states":"Разрешить сохранение состояний (медленнее)",
+"upd_auto":"Обновлять автоматически",
+"upd_auto_n":"Ищет новую версию на GitHub, пока телефон в сети. По Wi-Fi она загружается сразу.",
+"upd_look":"Проверить обновления",
+"upd_none":"Это самая новая версия",
+"upd_busy":"Загрузка новой версии…",
+"upd_t":"Вышла версия Neon Box {0}",
+"upd_found":"Размер загрузки: {0}. Игры, сохранения и настройки останутся.",
+"upd_ready":"Загрузка завершена. Android попросит подтверждение, и Neon Box закроется для обновления. Затем откройте его снова. Игры, сохранения и настройки останутся.",
+"upd_go":"Обновить сейчас",
+"upd_get":"Загрузить",
+"upd_later":"Позже",
+"upd_fail":"Не удалось обновить. Попробуйте позже."
 },
 "zh-CN":{
 "continue_game":"继续",
@@ -4011,6 +4107,18 @@
 "dark_keys":"你的密钥比固件旧。这种情况下，游戏可能一直加载而没有画面。请在 Nintendo Switch 页面添加你自己 Switch 的最新 prod.keys，然后重新打开游戏。",
 "o_engine_t":"引擎",
 "o_engine_d":"自动模式使用 Lemon，Switch 2 游戏则使用 Hokkaido。如果这个游戏用其他引擎运行得更好，请选择该引擎。存档在所有引擎中都能使用。",
-"o_states":"允许即时存档（会变慢）"
+"o_states":"允许即时存档（会变慢）",
+"upd_auto":"自动更新",
+"upd_auto_n":"手机联网时在 GitHub 上查找新版本。使用 Wi-Fi 时会立即下载。",
+"upd_look":"检查更新",
+"upd_none":"已是最新版本",
+"upd_busy":"正在下载新版本…",
+"upd_t":"Neon Box {0} 已发布",
+"upd_found":"下载大小为 {0}。游戏、存档和设置都会保留。",
+"upd_ready":"下载已完成。Android 会请你确认，然后 Neon Box 会关闭并更新。之后重新打开即可。游戏、存档和设置都会保留。",
+"upd_go":"立即更新",
+"upd_get":"下载",
+"upd_later":"以后再说",
+"upd_fail":"更新失败，请稍后再试。"
 }
 }

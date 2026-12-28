@@ -442,5 +442,17 @@
 "checking_file": "Controllo del file del gioco…",
 "err_switch_quit": "Il gioco si è chiuso da solo all’avvio. Nel suo file non è stato trovato nulla di sbagliato. Prova l’altro motore nelle impostazioni di questo gioco e, se non basta, invia una segnalazione del problema.",
 "err_switch_altered": "Il gioco si è chiuso da solo all’avvio e il suo file non è identico all’originale: è danneggiato o modificato. Fai una nuova copia dalla tua cartuccia o console e riprova.",
-"err_switch_stop": "Il gioco si è chiuso da solo all’avvio. Prova l’altro motore nelle impostazioni di questo gioco e, se non basta, invia una segnalazione del problema."
+"err_switch_stop": "Il gioco si è chiuso da solo all’avvio. Prova l’altro motore nelle impostazioni di questo gioco e, se non basta, invia una segnalazione del problema.",
+"upd_auto": "Aggiorna da solo",
+"upd_auto_n": "Cerca una nuova versione su GitHub quando il telefono è online. Con il Wi-Fi viene scaricata subito.",
+"upd_look": "Cerca un aggiornamento",
+"upd_none": "Questa è la versione più recente",
+"upd_busy": "Scaricamento della nuova versione…",
+"upd_t": "È arrivato Neon Box {0}",
+"upd_found": "Il download è di {0}. Giochi, salvataggi e impostazioni restano.",
+"upd_ready": "È già scaricato. Android chiede conferma e Neon Box si chiude per aggiornarsi. Poi riaprilo. Giochi, salvataggi e impostazioni restano.",
+"upd_go": "Aggiorna ora",
+"upd_get": "Scarica",
+"upd_later": "Più tardi",
+"upd_fail": "L’aggiornamento non è riuscito. Riprova più tardi."
 }

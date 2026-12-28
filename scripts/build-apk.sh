@@ -4,7 +4,7 @@
 # needs: NDK, ANDROID_JAR (API 35+), LIBS (folder with libcore_*.so), ENGINES (made by get-engines.py), ADRENOTOOLS_DIR; optional KEYSTORE, KEY_ALIAS, KEY_PASS
 set -euo pipefail
 cd "$(dirname "$0")/.."; : "${NDK:?}" "${ANDROID_JAR:?}" "${LIBS:?}" "${ENGINES:?}" "${ADRENOTOOLS_DIR:?}"
-FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=5.0; CODE=500
+FLAVOR=${FLAVOR:-open}; ID=com.retsyo.neonbox; NAME="Neon Box"; VER=1.0; CODE=1000
 if [ "$FLAVOR" = alpha ]; then ID=com.retsyo.nbalpha; VER=1.7A; CODE=170; fi
 AAPT2=${AAPT2:-aapt2}; W=${WORK:-build}; OUTAPK=${1:-NeonBox-$FLAVOR.apk}; rm -rf "$W/stage" "$W/classes" "$W/res"; mkdir -p "$W/stage/lib/arm64-v8a" "$W/classes" "$W/res"
 STRIP=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip
@@ -26,6 +26,7 @@ fi
 printf '{"id":"%s","name":"%s"}' "$FLAVOR" "$NAME" > "$W/assets/flavor.json"
 rm -rf "$W/myres"; cp -r app/res "$W/myres"; if [ -d "app/flavors/$FLAVOR" ]; then cp -r "app/flavors/$FLAVOR/res/." "$W/myres/"; [ -f "app/flavors/$FLAVOR/icon.png" ] && cp "app/flavors/$FLAVOR/icon.png" "$W/assets/www/icon.png"; fi
 sed -e "s/@ID@/$ID/g" -e "s/@NAME@/$NAME/g" -e "s/@VER@/$VER/g" -e "s/@CODE@/$CODE/g" app/AndroidManifest.xml > "$W/AndroidManifest.xml"
+[ "$FLAVOR" = open ] || sed -i '/REQUEST_INSTALL_PACKAGES/d;/Only for newer versions of Neon Box itself/d' "$W/AndroidManifest.xml"   # only the published app updates itself
 "$AAPT2" compile --dir "$W/myres" -o "$W/res/res.zip"
 "$AAPT2" link -o "$W/base.apk" -I "$ANDROID_JAR" --manifest "$W/AndroidManifest.xml" -A "$W/assets" -A "$ENGINES/assets" --auto-add-overlay -R "$W/res/res.zip"
 javac --release 8 -nowarn -Xlint:-options -cp "$ANDROID_JAR" -d "$W/classes" $(find app/java -name '*.java') 2>&1 | grep -E 'error' && exit 1 || true
